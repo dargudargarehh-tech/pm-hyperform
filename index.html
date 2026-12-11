@@ -45,10 +45,19 @@
 
   <!-- HUD (Positioned below Top Toolbar) -->
   <div id="hud">
-    <div id="hudChapter">CHAPTER 1 / 100</div>
+    <div id="hudChapter">WORLD 1/10 - LEVEL 1/100</div>
     <div id="hudStats">TIME: 0.0s | RESETS: 0</div>
     <div id="hudBeacons">BEACONS: 0 / 0 | MODE: SOLO</div>
-    <div id="hudControls">[WASD / ARROWS] Move &bull; [SPACE] Double Jump &bull; [DRAG MOUSE] Look &bull; [R] Respawn</div>
+    <div id="hudControls">[WASD] Move &bull; [SPACE] Double Jump &bull; [DRAG] Look &bull; [F / CLICK] Sword Slash &bull; [R] Respawn</div>
+  </div>
+
+  <!-- Final Boss Health Bar (World 10 - Level 100) -->
+  <div id="bossHud" class="hidden">
+    <div class="boss-title">SOVEREIGN HYPER-TITAN // FINAL BOSS</div>
+    <div class="boss-bar-bg">
+      <div id="bossHpFill"></div>
+    </div>
+    <div id="bossSubtext">APPROACH THE THRONE TO CLAIM THE SWORD OF THE CHOSEN ONE!</div>
   </div>
 
   <!-- Trials Panel -->
@@ -137,7 +146,7 @@
       <div id="accountProfilePanel" class="hidden">
         <div class="profile-summary">
           <div>RUNNER: <strong id="profName">RUNNER</strong></div>
-          <div>HIGHEST CHAPTER: <strong id="profChapter">1 / 100</strong></div>
+          <div>PROGRESS: <strong id="profChapter">World 1 / 10 — Level 1 / 100</strong></div>
           <div>TRIALS COMPLETED: <strong id="profTrials">0</strong></div>
           <div>TOTAL RUN TIME: <strong id="profTime">0.0s</strong></div>
         </div>
@@ -187,6 +196,7 @@
     <div id="joyBase">
       <div id="joyKnob"></div>
     </div>
+    <div id="btnAttack" class="touch-btn hidden">SLASH</div>
     <div id="btnJump" class="touch-btn">JUMP</div>
     <div id="btnSprint" class="touch-btn">SPRINT</div>
   </div>
@@ -201,7 +211,7 @@
 
     <div class="title-actions">
       <button id="playBtn" class="btn btn-primary btn-lg" type="button">PLAY SOLO (OFFLINE)</button>
-      <button id="resetBtn" class="btn btn-danger btn-lg hidden" type="button">RESTART CH 1</button>
+      <button id="resetBtn" class="btn btn-danger btn-lg hidden" type="button">RESTART W1-L1</button>
     </div>
   </div>
 </body>
