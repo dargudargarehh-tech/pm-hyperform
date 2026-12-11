@@ -174,7 +174,6 @@ body {
   transform: translateY(1px) scale(0.98);
 }
 
-/* Top Toolbar Tab Buttons */
 .btn-tab-nav {
   padding: 7px 14px;
   font-size: 0.78rem;
@@ -227,7 +226,6 @@ body {
   width: 100%;
 }
 
-/* Primary Emerald / Neon Green */
 .btn-primary {
   background: linear-gradient(135deg, #00e676, #00a859);
   border-color: #69f0ae;
@@ -240,7 +238,6 @@ body {
   box-shadow: 0 6px 26px rgba(0, 255, 136, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
-/* Electric Cyan */
 .btn-cyan {
   background: linear-gradient(135deg, rgba(0, 180, 255, 0.25), rgba(0, 110, 180, 0.45));
   border-color: #00d4ff;
@@ -254,7 +251,6 @@ body {
   box-shadow: 0 6px 24px rgba(0, 212, 255, 0.55);
 }
 
-/* Solar Gold */
 .btn-gold {
   background: linear-gradient(135deg, rgba(255, 190, 11, 0.25), rgba(204, 136, 0, 0.45));
   border-color: #ffbe0b;
@@ -268,7 +264,6 @@ body {
   box-shadow: 0 6px 24px rgba(255, 190, 11, 0.6);
 }
 
-/* Crimson Danger */
 .btn-danger {
   background: linear-gradient(135deg, rgba(255, 34, 68, 0.25), rgba(165, 14, 38, 0.45));
   border-color: #ff4d6d;
@@ -282,7 +277,7 @@ body {
 }
 
 /* =========================================================
-   HUD, MISSIONS & BANNERS (Cleared Below Top Toolbar)
+   HUD, BOSS BAR, MISSIONS & BANNERS
    ========================================================= */
 #hud {
   display: none;
@@ -315,6 +310,56 @@ body {
   font-size: 0.75rem;
   color: #8f88b8;
   margin-top: 6px;
+}
+
+#bossHud {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, 88vw);
+  padding: 12px 18px;
+  background: rgba(18, 4, 28, 0.88);
+  border: 2px solid #ffd60a;
+  border-radius: 12px;
+  box-shadow: 0 0 28px rgba(255, 214, 10, 0.45);
+  text-align: center;
+  z-index: 12;
+  backdrop-filter: blur(8px);
+}
+
+.boss-title {
+  font-size: 0.9rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #ffd60a;
+  margin-bottom: 8px;
+  text-shadow: 0 0 10px rgba(255, 214, 10, 0.7);
+}
+
+.boss-bar-bg {
+  width: 100%;
+  height: 16px;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#bossHpFill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff0a37, #ffbe0b);
+  box-shadow: 0 0 14px #ff0a37;
+  transition: width 0.2s ease-out;
+}
+
+#bossSubtext {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #00ff88;
+  margin-top: 6px;
+  letter-spacing: 0.08em;
 }
 
 #missionBox {
@@ -639,6 +684,12 @@ select:focus {
   color: #00d4ff;
   font-weight: 800;
   pointer-events: auto;
+}
+
+#btnAttack {
+  bottom: 164px;
+  border-color: #ffd60a;
+  color: #ffd60a;
 }
 
 #btnJump {
