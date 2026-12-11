@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Parkour Master: Hyperform</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div id="hudChapter">CHAPTER 1 / 100</div>
+    <div id="hudStats">TIME: 0.0s | RESETS: 0</div>
+    <div id="hudBeacons">BEACONS: 0 / 0 | 60 FPS SYNC</div>
+    <div id="hudControls">[WASD / ARROWS] Move - [SPACE] Double Jump - [R] Respawn</div>
+  </div>
+
+  <!-- Missions / Trials Panel -->
+  <div id="missionBox">
+    <div class="mission-title">TRIALS</div>
+    <div id="missionList"></div>
+  </div>
+
+  <!-- Story Banner -->
+  <div id="storyBanner"></div>
+
+  <!-- Toast Notifications -->
+  <div id="toast"></div>
+
+  <!-- Touch Controls -->
+  <div id="touchUI">
+    <div id="joyBase">
+      <div id="joyKnob"></div>
+    </div>
+    <div id="btnJump" class="touch-btn">JUMP</div>
+    <div id="btnSprint" class="touch-btn">SPRINT</div>
+  </div>
+
+  <!-- Title Overlay -->
+  <div id="titleScreen">
+    <div class="title-kicker">A 100-CHAPTER ASCENT</div>
+    <h1 class="title-main">PARKOUR MASTER: HYPERFORM</h1>
+    <p class="title-prologue">
+      As the crimson sentinels guard the shattered bridges above a rising plasma sea, a lone green runner must ascend all 100 sectors, rekindle the sky-beacons, and claim the Golden Octahedron.
+    </p>
+    <div class="title-hints">
+      WASD or Arrow Keys to Move &bull; Shift to Sprint &bull; Space to Double Jump &bull; Touch Supported
+    </div>
+    <div class="title-actions">
+      <button id="playBtn">BEGIN STORY</button>
+      <button id="resetBtn" class="hidden">RESTART FROM CHAPTER 1</button>
+    </div>
+  </div>
+</body>
+</html>
