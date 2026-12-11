@@ -50,6 +50,7 @@
   const btnSprint = document.getElementById("btnSprint");
   const titleScreen = document.getElementById("titleScreen");
   const playBtn = document.getElementById("playBtn");
+  const toggleMpBtn = document.getElementById("toggleMpBtn");
   const resetBtn = document.getElementById("resetBtn");
 
   /* Account UI References */
@@ -68,8 +69,9 @@
   const authSubmitBtn = document.getElementById("authSubmitBtn");
   const authForm = document.getElementById("authForm");
 
-  /* Account & Cloud Save State (Online Features Require Signed-In Account) */
+  /* Account, Cloud Save & Optional Multiplayer State */
   let currentUser = null;
+  let multiplayerEnabled = false;
   let accountData = {
     name: "GUEST",
     chapter: 1,
@@ -83,14 +85,55 @@
     return Boolean(firebaseConfigured && currentUser);
   }
 
+  function updateMultiplayerToggleUI() {
+    if (!isAccountSignedIn()) {
+      multiplayerEnabled = false;
+      toggleMpBtn.textContent = "MULTIPLAYER WORLDS: SIGN IN REQUIRED";
+      toggleMpBtn.classList.remove("mp-active");
+      return;
+    }
+
+    if (multiplayerEnabled) {
+      toggleMpBtn.textContent = "MULTIPLAYER WORLDS: ON";
+      toggleMpBtn.classList.add("mp-active");
+    } else {
+      toggleMpBtn.textContent = "MULTIPLAYER WORLDS: OFF (SOLO)";
+      toggleMpBtn.classList.remove("mp-active");
+    }
+  }
+
+  function toggleMultiplayerOption() {
+    if (!isAccountSignedIn()) {
+      openAuthModal("login");
+      return;
+    }
+    multiplayerEnabled = !multiplayerEnabled;
+    updateMultiplayerToggleUI();
+    refreshAccountUI();
+
+    if (started) {
+      if (multiplayerEnabled) {
+        connectMultiplayerWorld(currentLevel);
+        showToast("MULTIPLAYER WORLD JOINED", "#00ff88");
+      } else {
+        disconnectMultiplayerWorld();
+        showToast("SWITCHED TO SOLO WORLD", "#00d4ff");
+      }
+    }
+  }
+
+  toggleMpBtn.onclick = toggleMultiplayerOption;
+
   function refreshAccountUI() {
+    updateMultiplayerToggleUI();
     if (isAccountSignedIn()) {
-      accountStatusText.textContent = `ACCOUNT: ${accountData.name} | CLOUD SAVE & MULTIPLAYER ACTIVE`;
+      const mpLabel = multiplayerEnabled ? "MULTIPLAYER ON" : "SOLO CLOUD";
+      accountStatusText.textContent = `ACCOUNT: ${accountData.name} | CLOUD SAVE ACTIVE (${mpLabel})`;
       accountStatusText.style.color = "#00ff88";
       openAuthBtn.classList.add("hidden");
       signOutBtn.classList.remove("hidden");
       playBtn.textContent =
-        currentLevel > 1 ? `CONTINUE ONLINE (CHAPTER ${currentLevel})` : "ENTER ONLINE WORLD";
+        currentLevel > 1 ? `CONTINUE (CHAPTER ${currentLevel})` : "PLAY (CHAPTER 1)";
       if (currentLevel > 1) {
         resetBtn.classList.remove("hidden");
       } else {
@@ -98,11 +141,11 @@
       }
     } else {
       accountStatusText.textContent =
-        "STATUS: GUEST (SIGN IN FOR CLOUD SAVE, MULTIPLAYER & LEADERBOARD)";
+        "STATUS: GUEST (SIGN IN FOR CLOUD SAVE & LEADERBOARD)";
       accountStatusText.style.color = "#00d4ff";
       openAuthBtn.classList.remove("hidden");
       signOutBtn.classList.add("hidden");
-      playBtn.textContent = "PLAY OFFLINE (NO CLOUD SAVE)";
+      playBtn.textContent = "PLAY OFFLINE (NO SAVE)";
       resetBtn.classList.add("hidden");
     }
   }
@@ -245,6 +288,7 @@
   signOutBtn.onclick = async () => {
     if (!auth) return;
     disconnectMultiplayerWorld();
+    multiplayerEnabled = false;
     await auth.signOut();
     currentUser = null;
     accountData = { name: "GUEST", chapter: 1, completedMissions: 0, totalTime: 0 };
@@ -260,10 +304,13 @@
         await loadAccountCloudSave(user);
         if (started) {
           buildLevel(currentLevel);
-          connectMultiplayerWorld(currentLevel);
+          if (multiplayerEnabled) {
+            connectMultiplayerWorld(currentLevel);
+          }
         }
       } else {
         disconnectMultiplayerWorld();
+        multiplayerEnabled = false;
         accountData = { name: "GUEST", chapter: 1, completedMissions: 0, totalTime: 0 };
         currentLevel = 1;
         refreshAccountUI();
@@ -506,7 +553,7 @@
   const playerRig = createStickman(0x00ff66);
   scene.add(playerRig.group);
 
-  /* Live Multiplayer Worlds (Realtime Database) */
+  /* Optional Live Multiplayer Worlds (Realtime Database) */
   const multiplayerGroup = new THREE.Group();
   scene.add(multiplayerGroup);
 
@@ -530,7 +577,7 @@
 
   function connectMultiplayerWorld(chapterNum) {
     disconnectMultiplayerWorld();
-    if (!isAccountSignedIn() || !rtdb) return;
+    if (!isAccountSignedIn() || !multiplayerEnabled || !rtdb) return;
 
     const uid = currentUser.uid;
     worldPlayersRef = rtdb.ref(`worlds/chapter_${chapterNum}`);
@@ -579,7 +626,7 @@
   }
 
   function broadcastLocalPlayerState(now, isMoving) {
-    if (!isAccountSignedIn() || !myWorldPlayerRef || !started) return;
+    if (!isAccountSignedIn() || !multiplayerEnabled || !myWorldPlayerRef || !started) return;
     if (now - lastNetSyncTime < 65) return;
     lastNetSyncTime = now;
 
@@ -953,6 +1000,7 @@
     if (started && e.code === "Space") handleJump();
     if (started && e.code === "KeyR") respawn();
     if (e.code === "KeyL") toggleLeaderboard();
+    if (e.code === "KeyM") toggleMultiplayerOption();
   });
   window.addEventListener("keyup", (e) => (keys[e.code] = false));
 
@@ -1089,13 +1137,16 @@
 
   function updateHUD() {
     const activeCP = checkpoints.filter((c) => c.activated).length;
-    const onlineLabel = isAccountSignedIn()
-      ? `ONLINE (${remotePlayers.size + 1} IN WORLD)`
-      : "OFFLINE GUEST (SIGN IN TO SAVE)";
+    let mpLabel = "MULTIPLAYER: OFF";
+    if (isAccountSignedIn() && multiplayerEnabled) {
+      mpLabel = `MULTIPLAYER: ON (${remotePlayers.size + 1} IN WORLD)`;
+    } else if (isAccountSignedIn()) {
+      mpLabel = "SOLO (PRESS M FOR MP)";
+    }
 
     hudChapter.textContent = `CHAPTER ${currentLevel} / 100 - ${accountData.name}`;
     hudStats.textContent = `TIME: ${levelStats.elapsed.toFixed(1)}s | RESETS: ${levelStats.deaths}`;
-    hudBeacons.textContent = `BEACONS: ${activeCP} / ${checkpoints.length} | ${onlineLabel}`;
+    hudBeacons.textContent = `BEACONS: ${activeCP} / ${checkpoints.length} | ${mpLabel}`;
 
     missionList.innerHTML = missions
       .map((m) => {
@@ -1113,7 +1164,7 @@
     authModal.style.display = "none";
     buildLevel(currentLevel);
 
-    if (isAccountSignedIn()) {
+    if (isAccountSignedIn() && multiplayerEnabled) {
       connectMultiplayerWorld(currentLevel);
     }
 
@@ -1349,7 +1400,7 @@
         if (currentLevel < 100) {
           currentLevel++;
           buildLevel(currentLevel);
-          if (isAccountSignedIn()) {
+          if (isAccountSignedIn() && multiplayerEnabled) {
             connectMultiplayerWorld(currentLevel);
           }
         } else {
