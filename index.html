@@ -2,217 +2,233 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Parkour Master: Hyperform</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>HYPERFORM</title>
   <link rel="stylesheet" href="style.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <!-- Firebase Compat SDKs (App, Auth, Realtime Database Only) -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js" defer></script>
-  <script src="game.js" defer></script>
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Persistent Top Online Toolbar -->
-  <header id="topToolbar">
-    <div class="toolbar-brand">
-      <span class="brand-dot"></span>
-      <span>HYPERFORM ONLINE</span>
+  <!-- Top Online Toolbar -->
+  <div id="topToolbar">
+    <div id="accountStatusText">GUEST (OFFLINE)</div>
+    <div class="toolbar-buttons">
+      <button id="tabAccountBtn" class="tab-btn" type="button">SIGN IN / CLOUD SAVE</button>
+      <button id="tabMpBtn" class="tab-btn" type="button">MULTIPLAYER ROOMS</button>
+      <button id="tabLbBtn" class="tab-btn" type="button">LEADERBOARD</button>
+      <button id="tabTitleBtn" class="tab-btn hidden" type="button">TITLE SCREEN</button>
+      <button id="signOutBtn" class="tab-btn danger-btn hidden" type="button">SIGN OUT</button>
     </div>
-
-    <nav class="toolbar-tabs" aria-label="Online Features">
-      <button id="tabAccountBtn" class="btn btn-tab-nav" type="button">
-        ACCOUNT &amp; CLOUD SAVE
-      </button>
-      <button id="tabMpBtn" class="btn btn-tab-nav" type="button">
-        MULTIPLAYER ROOMS
-      </button>
-      <button id="tabLbBtn" class="btn btn-tab-nav" type="button">
-        LEADERBOARD
-      </button>
-      <button id="tabTitleBtn" class="btn btn-tab-nav hidden" type="button">
-        TITLE MENU
-      </button>
-    </nav>
-
-    <div class="toolbar-status">
-      <span id="accountStatusText">GUEST (OFFLINE)</span>
-      <button id="signOutBtn" class="btn btn-danger btn-sm hidden" type="button">SIGN OUT</button>
-    </div>
-  </header>
-
-  <!-- HUD (Positioned below Top Toolbar) -->
-  <div id="hud">
-    <div id="hudChapter">WORLD 1/10 - LEVEL 1/100</div>
-    <div id="hudStats">TIME: 0.0s | RESETS: 0</div>
-    <div id="hudBeacons">BEACONS: 0 / 0 | MODE: SOLO</div>
-    <div id="hudControls">[WASD] Move &bull; [SPACE] Double Jump &bull; [DRAG] Look &bull; [F / CLICK] Sword Slash &bull; [R] Respawn</div>
   </div>
 
-  <!-- Final Boss Health Bar (World 10 - Level 100) -->
+  <!-- Title Screen -->
+  <div id="titleScreen">
+    <h1 class="game-title">HYPERFORM</h1>
+    <p class="game-subtitle">10 WORLDS &bull; 1,000 LEVELS &bull; 10 THRONE SWORDS</p>
+    <div class="title-actions">
+      <button id="playBtn" type="button">PLAY SOLO (OFFLINE)</button>
+      <button id="howToPlayBtn" type="button">HOW TO PLAY</button>
+      <button id="resetBtn" class="hidden" type="button">RESET SAVED RUN</button>
+    </div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" style="display: none;">
+    <div id="hudChapter">WORLD 1/10 - LEVEL 1/100</div>
+    <div id="hudStats">TIME: 0.0s | SWORD: NONE</div>
+    <div id="hudBeacons">BEACONS: 0 / 0 | MODE: SOLO</div>
+  </div>
+
+  <!-- Final Boss Health Bar -->
   <div id="bossHud" class="hidden">
-    <div class="boss-title">SOVEREIGN HYPER-TITAN // FINAL BOSS</div>
+    <div class="boss-title">SOVEREIGN HYPER-TITAN</div>
     <div class="boss-bar-bg">
       <div id="bossHpFill"></div>
     </div>
     <div id="bossSubtext">APPROACH THE THRONE TO CLAIM THE SWORD OF THE CHOSEN ONE!</div>
   </div>
 
-  <!-- Trials Panel -->
-  <div id="missionBox">
-    <div class="mission-title">TRIALS</div>
+  <!-- Stage Missions Box -->
+  <div id="missionBox" style="display: none;">
+    <div class="mission-header">STAGE TRIALS</div>
     <div id="missionList"></div>
   </div>
 
-  <!-- Live Leaderboard Tab Modal -->
-  <div id="leaderboardBox" class="online-modal">
-    <div class="auth-card lb-card">
-      <div class="auth-header">
-        <span>GLOBAL LEADERBOARD</span>
-        <button id="closeLbBtn" class="btn btn-icon" type="button">X</button>
-      </div>
-      <div id="lbStatus">Sign in to access online rankings.</div>
-      <ol id="lbList"></ol>
+  <!-- Story Banner -->
+  <div id="storyBanner" style="display: none;"></div>
+
+  <!-- Center Toast Notification -->
+  <div id="toast"></div>
+
+  <!-- Touch Controls (Mobile/Tablet) -->
+  <div id="touchUI" style="display: none;">
+    <div id="joyBase">
+      <div id="joyKnob"></div>
+    </div>
+    <div class="touch-buttons">
+      <button id="btnAttack" class="touch-btn hidden" type="button">SLASH</button>
+      <button id="btnSprint" class="touch-btn" type="button">SPRINT</button>
+      <button id="btnJump" class="touch-btn jump-btn" type="button">JUMP</button>
     </div>
   </div>
 
-  <!-- Multiplayer Room Tab Modal -->
-  <div id="mpModal" class="online-modal">
-    <div class="auth-card mp-card">
-      <div class="auth-header">
-        <span>MULTIPLAYER ROOMS (OPTIONAL)</span>
-        <button id="closeMpBtn" class="btn btn-icon" type="button">X</button>
-      </div>
-      <p class="auth-note" id="mpRoomStatus">
-        Play solo anytime, or host/join a 2–8 player room with a 6-character code.
-      </p>
-
-      <div id="mpActiveRoomPanel" class="hidden">
-        <div class="room-badge">
-          ROOM CODE: <strong id="activeRoomCode">------</strong>
-          <span id="activeRoomCount">(1 / 4)</span>
-        </div>
-        <div id="roomPlayerList" class="room-players"></div>
-        <div class="mp-btn-row">
-          <button id="copyRoomCodeBtn" class="btn btn-cyan" type="button">COPY CODE</button>
-          <button id="leaveRoomBtn" class="btn btn-danger" type="button">LEAVE ROOM</button>
-        </div>
+  <!-- Account / Cloud Save Modal -->
+  <div id="authModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>CLOUD ACCOUNT &amp; SAVE DATA</span>
+        <button id="closeAuthBtn" class="small-btn" type="button">CLOSE</button>
       </div>
 
-      <div id="mpSetupPanel">
-        <div class="mp-section">
-          <div class="mp-label">CREATE NEW ROOM</div>
-          <div class="mp-inline">
-            <input id="mpRoomName" type="text" maxlength="48" placeholder="Hyperform Lobby" />
-            <select id="mpMaxPlayers" aria-label="Max Players">
-              <option value="2">2 Players</option>
-              <option value="4" selected>4 Players</option>
-              <option value="6">6 Players</option>
-              <option value="8">8 Players</option>
-            </select>
-          </div>
-          <label class="mp-check">
-            <input id="mpIsPublic" type="checkbox" checked />
-            <span>List as Public Room (Quick Joinable)</span>
-          </label>
-          <button id="createRoomBtn" class="btn btn-primary full-w" type="button">HOST ROOM</button>
-        </div>
-
-        <div class="mp-divider">OR JOIN EXISTING ROOM</div>
-
-        <div class="mp-section">
-          <div class="mp-inline">
-            <input id="mpJoinCode" type="text" maxlength="6" placeholder="ENTER 6-DIGIT CODE" />
-            <button id="joinCodeBtn" class="btn btn-cyan" type="button">JOIN CODE</button>
-          </div>
-          <button id="quickJoinBtn" class="btn btn-gold full-w" type="button">QUICK JOIN PUBLIC ROOM</button>
-        </div>
-      </div>
-      <div id="mpError"></div>
-    </div>
-  </div>
-
-  <!-- Account & Cloud Save Tab Modal -->
-  <div id="authModal" class="online-modal">
-    <div class="auth-card">
-      <div class="auth-header">
-        <span id="authTitle">ACCOUNT &amp; CLOUD SAVE</span>
-        <button id="closeAuthBtn" class="btn btn-icon" type="button">X</button>
-      </div>
-
-      <!-- Signed-In Cloud Profile View -->
       <div id="accountProfilePanel" class="hidden">
-        <div class="profile-summary">
-          <div>RUNNER: <strong id="profName">RUNNER</strong></div>
-          <div>PROGRESS: <strong id="profChapter">World 1 / 10 — Level 1 / 100</strong></div>
-          <div>TRIALS COMPLETED: <strong id="profTrials">0</strong></div>
-          <div>TOTAL RUN TIME: <strong id="profTime">0.0s</strong></div>
-        </div>
-        <div class="mp-btn-row">
-          <button id="syncCloudBtn" class="btn btn-cyan" type="button">SYNC NOW</button>
-          <button id="modalSignOutBtn" class="btn btn-danger" type="button">SIGN OUT</button>
+        <p><strong>RUNNER:</strong> <span id="profName">RUNNER</span></p>
+        <p><strong>PROGRESS:</strong> <span id="profChapter">World 1 / 10 — Level 1 / 100</span></p>
+        <p><strong>TRIALS COMPLETED:</strong> <span id="profTrials">0</span></p>
+        <p><strong>TOTAL RUN TIME:</strong> <span id="profTime">0.0s</span></p>
+        <div class="modal-actions">
+          <button id="syncCloudBtn" class="primary-btn" type="button">SYNC NOW</button>
+          <button id="modalSignOutBtn" class="danger-btn" type="button">SIGN OUT</button>
         </div>
       </div>
 
-      <!-- Guest Sign-In / Register View -->
       <div id="accountGuestPanel">
-        <p class="auth-note">
-          Sign in to sync cloud progress across sessions, post to the global leaderboard, and join multiplayer rooms.
-        </p>
-        <div id="authTabs">
-          <button id="tabLogin" class="btn btn-tab active" type="button">SIGN IN</button>
-          <button id="tabRegister" class="btn btn-tab" type="button">CREATE ACCOUNT</button>
+        <div class="auth-tabs">
+          <button id="tabLogin" class="auth-tab active" type="button">SIGN IN</button>
+          <button id="tabRegister" class="auth-tab" type="button">CREATE ACCOUNT</button>
         </div>
         <form id="authForm">
-          <div id="callsignFieldWrap" class="field-group hidden">
+          <div id="callsignFieldWrap" class="hidden">
             <label for="authCallsign">RUNNER CALLSIGN</label>
-            <input id="authCallsign" type="text" maxlength="16" placeholder="GREENRUNNER" />
+            <input id="authCallsign" type="text" maxlength="16" placeholder="e.g. NEON_STRIDER" />
           </div>
-          <div class="field-group">
-            <label for="authEmail">EMAIL</label>
-            <input id="authEmail" type="email" required placeholder="runner@hyperform.io" />
-          </div>
-          <div class="field-group">
-            <label for="authPassword">PASSWORD</label>
-            <input id="authPassword" type="password" minlength="6" required placeholder="MIN 6 CHARACTERS" />
-          </div>
-          <div id="authError"></div>
-          <button id="authSubmitBtn" class="btn btn-primary full-w" type="submit">SIGN IN</button>
+          <label for="authEmail">EMAIL</label>
+          <input id="authEmail" type="email" required placeholder="runner@example.com" />
+          <label for="authPassword">PASSWORD</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="Min 6 characters" />
+          <div id="authError" class="error-text"></div>
+          <button id="authSubmitBtn" class="primary-btn full-width" type="submit">SIGN IN</button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Story Banner -->
-  <div id="storyBanner"></div>
+  <!-- Multiplayer Rooms Modal -->
+  <div id="mpModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>MULTIPLAYER ROOMS (2–8 PLAYERS)</span>
+        <button id="closeMpBtn" class="small-btn" type="button">CLOSE</button>
+      </div>
+      <p id="mpRoomStatus" class="muted-text">Play solo anytime, or host/join a 2–8 player room with a 6-character code.</p>
 
-  <!-- Toast Notifications -->
-  <div id="toast"></div>
+      <div id="mpActiveRoomPanel" class="hidden">
+        <div class="room-banner">
+          <span>CODE: <strong id="activeRoomCode">------</strong></span>
+          <span id="activeRoomCount">(1 / 4 PLAYERS)</span>
+        </div>
+        <div id="roomPlayerList" class="player-list"></div>
+        <div class="modal-actions">
+          <button id="copyRoomCodeBtn" class="primary-btn" type="button">COPY CODE</button>
+          <button id="leaveRoomBtn" class="danger-btn" type="button">LEAVE ROOM</button>
+        </div>
+      </div>
 
-  <!-- Touch Controls -->
-  <div id="touchUI">
-    <div id="joyBase">
-      <div id="joyKnob"></div>
+      <div id="mpSetupPanel">
+        <button id="quickJoinBtn" class="primary-btn full-width" type="button">QUICK JOIN PUBLIC ROOM</button>
+        <hr class="divider" />
+        <label for="mpJoinCode">JOIN BY 6-CHARACTER CODE</label>
+        <div class="inline-row">
+          <input id="mpJoinCode" type="text" maxlength="6" placeholder="ABC123" />
+          <button id="joinCodeBtn" class="primary-btn" type="button">JOIN</button>
+        </div>
+        <hr class="divider" />
+        <label for="mpRoomName">CREATE NEW ROOM</label>
+        <input id="mpRoomName" type="text" maxlength="48" placeholder="Room Name" />
+        <div class="inline-row">
+          <select id="mpMaxPlayers">
+            <option value="2">2 Players</option>
+            <option value="4" selected>4 Players</option>
+            <option value="6">6 Players</option>
+            <option value="8">8 Players</option>
+          </select>
+          <label class="checkbox-label">
+            <input id="mpIsPublic" type="checkbox" checked /> Public Room
+          </label>
+        </div>
+        <button id="createRoomBtn" class="primary-btn full-width" type="button">CREATE ROOM</button>
+      </div>
+
+      <div id="mpError" class="error-text"></div>
     </div>
-    <div id="btnAttack" class="touch-btn hidden">SLASH</div>
-    <div id="btnJump" class="touch-btn">JUMP</div>
-    <div id="btnSprint" class="touch-btn">SPRINT</div>
   </div>
 
-  <!-- Title Screen with <img> Background -->
-  <div id="titleScreen">
-    <img
-      id="titleBgImg"
-      src="https://i.postimg.cc/3x314C3q/Neon-Parkour-Master-Hyperform.png"
-      alt="Parkour Master: Hyperform"
-    />
-
-    <div class="title-actions">
-      <button id="playBtn" class="btn btn-primary btn-lg" type="button">PLAY SOLO (OFFLINE)</button>
-      <button id="resetBtn" class="btn btn-danger btn-lg hidden" type="button">RESTART W1-L1</button>
+  <!-- Global Leaderboard Modal -->
+  <div id="leaderboardBox" class="modal-backdrop" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>GLOBAL LEADERBOARD</span>
+        <button id="closeLbBtn" class="small-btn" type="button">CLOSE</button>
+      </div>
+      <p id="lbStatus" class="muted-text">Loading top runners...</p>
+      <ul id="lbList" class="lb-list"></ul>
     </div>
   </div>
+
+  <!-- How To Play & Sword Guide Modal -->
+  <div id="howToPlayModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card guide-card">
+      <div class="modal-header">
+        <span>HOW TO PLAY // RUNNER &amp; SWORD GUIDE</span>
+        <button id="closeGuideBtn" class="small-btn" type="button">CLOSE</button>
+      </div>
+
+      <div class="guide-section">
+        <h3>CONTROLS</h3>
+        <div class="guide-grid">
+          <div><strong>Move:</strong> W A S D / Arrow Keys</div>
+          <div><strong>Jump / Double Jump:</strong> Space</div>
+          <div><strong>Sprint:</strong> Shift</div>
+          <div><strong>Sword Slash:</strong> F or Left Click</div>
+          <div><strong>Look Around:</strong> Click &amp; Drag</div>
+          <div><strong>Respawn at Beacon:</strong> R</div>
+        </div>
+      </div>
+
+      <div class="guide-section">
+        <h3>GAMEPLAY &amp; TRIALS</h3>
+        <ul class="guide-list">
+          <li><strong>10 Worlds &times; 100 Levels:</strong> Reach the spinning Goal Orb to advance.</li>
+          <li><strong>Checkpoints &amp; Pads:</strong> Pass through Cyan Rings to save your respawn point; hit Gold Pads for high launches.</li>
+          <li><strong>Red Sentinels:</strong> Slash them with your sword or stomp directly on their heads from above.</li>
+          <li><strong>3 Stage Trials:</strong> Complete speed, zero-fall, and sentinel challenges to boost your leaderboard rank.</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <h3>THRONE SWORD GUIDE</h3>
+        <p class="guide-note">Turn around behind your spawn on <strong>Level 1 of every world</strong> to claim that realm's upgraded blade:</p>
+        <div class="sword-tier-list">
+          <div><span>W1:</span> Ashen Initiate Blade (4.2m)</div>
+          <div><span>W2:</span> Hydro-Pulse Saber (4.5m)</div>
+          <div><span>W3:</span> Venom-Fang Katana (4.8m)</div>
+          <div><span>W4:</span> Glacial Frostbrand (5.1m)</div>
+          <div><span>W5:</span> Solar Flare Claymore (5.4m)</div>
+          <div><span>W6:</span> Synthwave Laser-Edge (5.7m)</div>
+          <div><span>W7:</span> Obsidian Eclipse Blade (6.0m)</div>
+          <div><span>W8:</span> Jade Sky-Temple Reaver (6.3m)</div>
+          <div><span>W9:</span> Crimson Nexus Halberd (6.6m)</div>
+          <div><span>W10:</span> Aetherium Starlight Blade (7.0m)</div>
+          <div class="chosen-tier"><span>W10 L100:</span> Blade of the Chosen One (7.8m &mdash; 2&times; Boss Damage)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js & Firebase SDKs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
