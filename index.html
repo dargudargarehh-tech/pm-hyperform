@@ -6,6 +6,11 @@
   <title>Parkour Master: Hyperform</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <!-- Firebase Compat SDKs (App, Auth, Firestore, Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js" defer></script>
   <script src="game.js" defer></script>
 </head>
 <body>
@@ -15,14 +20,57 @@
   <div id="hud">
     <div id="hudChapter">CHAPTER 1 / 100</div>
     <div id="hudStats">TIME: 0.0s | RESETS: 0</div>
-    <div id="hudBeacons">BEACONS: 0 / 0 | 60 FPS SYNC</div>
-    <div id="hudControls">[WASD / ARROWS] Move - [SPACE] Double Jump - [R] Respawn</div>
+    <div id="hudBeacons">BEACONS: 0 / 0 | MULTIPLAYER: OFFLINE</div>
+    <div id="hudControls">[WASD / ARROWS] Move - [SPACE] Double Jump - [R] Respawn - [L] Leaderboard</div>
   </div>
 
-  <!-- Missions / Trials Panel -->
+  <!-- Trials Panel -->
   <div id="missionBox">
     <div class="mission-title">TRIALS</div>
     <div id="missionList"></div>
+  </div>
+
+  <!-- Live Leaderboard Panel -->
+  <div id="leaderboardBox">
+    <div class="lb-header">
+      <span>TOP RUNNERS</span>
+      <button id="closeLbBtn" type="button">X</button>
+    </div>
+    <div id="lbStatus">Sign in to access online rankings.</div>
+    <ol id="lbList"></ol>
+  </div>
+
+  <!-- Account Modal (Required for Cloud Save, Multiplayer & Leaderboard) -->
+  <div id="authModal">
+    <div class="auth-card">
+      <div class="auth-header">
+        <span id="authTitle">RUNNER ACCOUNT</span>
+        <button id="closeAuthBtn" type="button">X</button>
+      </div>
+      <p class="auth-note">
+        An account is required to sync cloud progress, enter live multiplayer worlds, and post to the leaderboard.
+      </p>
+      <div id="authTabs">
+        <button id="tabLogin" type="button" class="active">SIGN IN</button>
+        <button id="tabRegister" type="button">CREATE ACCOUNT</button>
+      </div>
+      <form id="authForm">
+        <div id="callsignFieldWrap" class="field-group hidden">
+          <label for="authCallsign">RUNNER CALLSIGN</label>
+          <input id="authCallsign" type="text" maxlength="16" placeholder="GREENRUNNER" />
+        </div>
+        <div class="field-group">
+          <label for="authEmail">EMAIL</label>
+          <input id="authEmail" type="email" required placeholder="runner@hyperform.io" />
+        </div>
+        <div class="field-group">
+          <label for="authPassword">PASSWORD</label>
+          <input id="authPassword" type="password" minlength="6" required placeholder="MIN 6 CHARACTERS" />
+        </div>
+        <div id="authError"></div>
+        <button id="authSubmitBtn" type="submit">SIGN IN</button>
+      </form>
+    </div>
   </div>
 
   <!-- Story Banner -->
@@ -42,17 +90,27 @@
 
   <!-- Title Overlay -->
   <div id="titleScreen">
-    <div class="title-kicker">A 100-CHAPTER ASCENT</div>
+    <div class="title-kicker">A 100-CHAPTER MULTIPLAYER ASCENT</div>
     <h1 class="title-main">PARKOUR MASTER: HYPERFORM</h1>
     <p class="title-prologue">
-      As the crimson sentinels guard the shattered bridges above a rising plasma sea, a lone green runner must ascend all 100 sectors, rekindle the sky-beacons, and claim the Golden Octahedron.
+      As the crimson sentinels guard the shattered bridges above a rising plasma sea, green runners ascend all 100 sectors, rekindle the sky-beacons, and claim the Golden Octahedron.
     </p>
+
+    <div id="accountBar">
+      <span id="accountStatusText">STATUS: GUEST (CLOUD SAVE, MULTIPLAYER &amp; LEADERBOARD LOCKED)</span>
+      <div class="account-btns">
+        <button id="openAuthBtn" type="button">SIGN IN / REGISTER</button>
+        <button id="signOutBtn" type="button" class="hidden">SIGN OUT</button>
+      </div>
+    </div>
+
     <div class="title-hints">
-      WASD or Arrow Keys to Move &bull; Shift to Sprint &bull; Space to Double Jump &bull; Touch Supported
+      WASD or Arrow Keys to Move &bull; Shift to Sprint &bull; Space to Double Jump &bull; L for Leaderboard
     </div>
     <div class="title-actions">
-      <button id="playBtn">BEGIN STORY</button>
-      <button id="resetBtn" class="hidden">RESTART FROM CHAPTER 1</button>
+      <button id="playBtn" type="button">PLAY OFFLINE (CHAPTER 1)</button>
+      <button id="openLbTitleBtn" type="button">LEADERBOARD</button>
+      <button id="resetBtn" type="button" class="hidden">RESTART FROM CHAPTER 1</button>
     </div>
   </div>
 </body>
