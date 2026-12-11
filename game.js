@@ -1,4 +1,37 @@
 (function () {
+  /* =====================================================================
+     FIREBASE CONFIGURATION
+     Replace these placeholder values with your Firebase Web App credentials
+     Enable: Authentication (Email/Password), Cloud Firestore, and Realtime Database
+     ===================================================================== */
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+    appId: "YOUR_APP_ID",
+  };
+
+  let auth = null;
+  let db = null;
+  let rtdb = null;
+  let firebaseConfigured = false;
+
+  try {
+    if (window.firebase && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+      firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
+      db = firebase.firestore();
+      rtdb = firebase.database();
+      firebaseConfigured = true;
+    }
+  } catch (err) {
+    console.warn("Firebase initialization failed:", err);
+  }
+
+  /* DOM References */
   const canvas = document.getElementById("gameCanvas");
   const hud = document.getElementById("hud");
   const hudChapter = document.getElementById("hudChapter");
@@ -6,6 +39,11 @@
   const hudBeacons = document.getElementById("hudBeacons");
   const missionBox = document.getElementById("missionBox");
   const missionList = document.getElementById("missionList");
+  const leaderboardBox = document.getElementById("leaderboardBox");
+  const lbStatus = document.getElementById("lbStatus");
+  const lbList = document.getElementById("lbList");
+  const closeLbBtn = document.getElementById("closeLbBtn");
+  const openLbTitleBtn = document.getElementById("openLbTitleBtn");
   const storyBanner = document.getElementById("storyBanner");
   const toast = document.getElementById("toast");
   const touchUI = document.getElementById("touchUI");
@@ -16,6 +54,292 @@
   const titleScreen = document.getElementById("titleScreen");
   const playBtn = document.getElementById("playBtn");
   const resetBtn = document.getElementById("resetBtn");
+
+  /* Account UI References */
+  const accountStatusText = document.getElementById("accountStatusText");
+  const openAuthBtn = document.getElementById("openAuthBtn");
+  const signOutBtn = document.getElementById("signOutBtn");
+  const authModal = document.getElementById("authModal");
+  const closeAuthBtn = document.getElementById("closeAuthBtn");
+  const tabLogin = document.getElementById("tabLogin");
+  const tabRegister = document.getElementById("tabRegister");
+  const callsignFieldWrap = document.getElementById("callsignFieldWrap");
+  const authCallsign = document.getElementById("authCallsign");
+  const authEmail = document.getElementById("authEmail");
+  const authPassword = document.getElementById("authPassword");
+  const authError = document.getElementById("authError");
+  const authSubmitBtn = document.getElementById("authSubmitBtn");
+  const authForm = document.getElementById("authForm");
+
+  /* Account & Cloud Save State (Online Features Require Signed-In Account) */
+  let currentUser = null;
+  let accountData = {
+    name: "GUEST",
+    chapter: 1,
+    completedMissions: 0,
+    totalTime: 0,
+  };
+  let currentLevel = 1;
+  let authMode = "login";
+
+  function isAccountSignedIn() {
+    return Boolean(firebaseConfigured && currentUser);
+  }
+
+  function refreshAccountUI() {
+    if (isAccountSignedIn()) {
+      accountStatusText.textContent = `ACCOUNT: ${accountData.name} | CLOUD SAVE & MULTIPLAYER ACTIVE`;
+      accountStatusText.style.color = "#00ff88";
+      openAuthBtn.classList.add("hidden");
+      signOutBtn.classList.remove("hidden");
+      playBtn.textContent =
+        currentLevel > 1 ? `CONTINUE ONLINE (CHAPTER ${currentLevel})` : "ENTER ONLINE WORLD";
+      if (currentLevel > 1) {
+        resetBtn.classList.remove("hidden");
+      } else {
+        resetBtn.classList.add("hidden");
+      }
+    } else {
+      accountStatusText.textContent =
+        "STATUS: GUEST (SIGN IN FOR CLOUD SAVE, MULTIPLAYER & LEADERBOARD)";
+      accountStatusText.style.color = "#00d4ff";
+      openAuthBtn.classList.remove("hidden");
+      signOutBtn.classList.add("hidden");
+      playBtn.textContent = "PLAY OFFLINE (NO CLOUD SAVE)";
+      resetBtn.classList.add("hidden");
+    }
+  }
+
+  /* Load Account Progress Strictly from Firebase Cloud */
+  async function loadAccountCloudSave(user) {
+    if (!db || !user) return;
+    try {
+      const userDoc = await db.collection("users").doc(user.uid).get();
+      if (userDoc.exists) {
+        const d = userDoc.data();
+        accountData = {
+          name: d.name || user.displayName || "RUNNER",
+          chapter: Math.min(100, Math.max(1, d.chapter || 1)),
+          completedMissions: d.completedMissions || 0,
+          totalTime: d.totalTime || 0,
+        };
+      } else {
+        const fallbackName = (user.displayName || "RUNNER")
+          .toUpperCase()
+          .replace(/[^A-Z0-9 _-]/g, "")
+          .slice(0, 16) || "RUNNER";
+        accountData = {
+          name: fallbackName,
+          chapter: 1,
+          completedMissions: 0,
+          totalTime: 0,
+        };
+        await db.collection("users").doc(user.uid).set({
+          ...accountData,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+      }
+      currentLevel = accountData.chapter;
+      refreshAccountUI();
+    } catch (err) {
+      console.warn("Error loading cloud account:", err);
+      showToast("CLOUD SAVE LOAD FAILED", "#ff2244");
+    }
+  }
+
+  /* Save Progress to Account & Update Leaderboard (Only When Signed In) */
+  async function saveAccountProgressToCloud() {
+    if (!isAccountSignedIn() || !db) return;
+
+    try {
+      await db.collection("users").doc(currentUser.uid).set(
+        {
+          name: accountData.name,
+          chapter: accountData.chapter,
+          completedMissions: accountData.completedMissions,
+          totalTime: Number(accountData.totalTime.toFixed(1)),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true }
+      );
+
+      await db.collection("leaderboard").doc(currentUser.uid).set(
+        {
+          name: accountData.name,
+          chapter: accountData.chapter,
+          trials: accountData.completedMissions,
+          totalTime: Number(accountData.totalTime.toFixed(1)),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        },
+        { merge: true }
+      );
+    } catch (err) {
+      console.warn("Cloud save error:", err);
+    }
+  }
+
+  /* Auth Modal Controls */
+  function openAuthModal(mode = "login") {
+    authMode = mode;
+    authError.textContent = "";
+    if (mode === "register") {
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
+      callsignFieldWrap.classList.remove("hidden");
+      authSubmitBtn.textContent = "CREATE ACCOUNT";
+    } else {
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      callsignFieldWrap.classList.add("hidden");
+      authSubmitBtn.textContent = "SIGN IN";
+    }
+    if (document.pointerLockElement) document.exitPointerLock();
+    authModal.style.display = "flex";
+  }
+
+  openAuthBtn.onclick = () => openAuthModal("login");
+  closeAuthBtn.onclick = () => (authModal.style.display = "none");
+  tabLogin.onclick = () => openAuthModal("login");
+  tabRegister.onclick = () => openAuthModal("register");
+
+  authForm.onsubmit = async (e) => {
+    e.preventDefault();
+    authError.textContent = "";
+
+    if (!firebaseConfigured || !auth) {
+      authError.textContent = "Configure firebaseConfig in game.js first.";
+      return;
+    }
+
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+
+    try {
+      if (authMode === "register") {
+        const cleanName =
+          (authCallsign.value || "")
+            .trim()
+            .toUpperCase()
+            .replace(/[^A-Z0-9 _-]/g, "")
+            .slice(0, 16) || "RUNNER";
+
+        const cred = await auth.createUserWithEmailAndPassword(email, password);
+        await cred.user.updateProfile({ displayName: cleanName });
+        accountData = {
+          name: cleanName,
+          chapter: 1,
+          completedMissions: 0,
+          totalTime: 0,
+        };
+        await db.collection("users").doc(cred.user.uid).set({
+          ...accountData,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+      } else {
+        await auth.signInWithEmailAndPassword(email, password);
+      }
+
+      authModal.style.display = "none";
+      showToast("SIGNED IN TO CLOUD ACCOUNT", "#00ff88");
+    } catch (err) {
+      authError.textContent = err.message || "Authentication failed.";
+    }
+  };
+
+  signOutBtn.onclick = async () => {
+    if (!auth) return;
+    disconnectMultiplayerWorld();
+    await auth.signOut();
+    currentUser = null;
+    accountData = { name: "GUEST", chapter: 1, completedMissions: 0, totalTime: 0 };
+    currentLevel = 1;
+    refreshAccountUI();
+    showToast("SIGNED OUT", "#ffbe0b");
+  };
+
+  if (firebaseConfigured && auth) {
+    auth.onAuthStateChanged(async (user) => {
+      currentUser = user;
+      if (user) {
+        await loadAccountCloudSave(user);
+        if (started) {
+          buildLevel(currentLevel);
+          connectMultiplayerWorld(currentLevel);
+        }
+      } else {
+        disconnectMultiplayerWorld();
+        accountData = { name: "GUEST", chapter: 1, completedMissions: 0, totalTime: 0 };
+        currentLevel = 1;
+        refreshAccountUI();
+      }
+    });
+  } else {
+    refreshAccountUI();
+  }
+
+  /* Firebase Leaderboard (Account Gated) */
+  async function loadLeaderboard() {
+    lbList.innerHTML = "";
+
+    if (!isAccountSignedIn() || !db) {
+      lbStatus.textContent = "Account required. Sign in to view and compete on the global leaderboard.";
+      const li = document.createElement("li");
+      li.innerHTML = `<span>Sign in with a Runner Account to unlock online rankings.</span>`;
+      lbList.appendChild(li);
+      return;
+    }
+
+    lbStatus.textContent = "Loading top runners...";
+    try {
+      const snapshot = await db
+        .collection("leaderboard")
+        .orderBy("chapter", "desc")
+        .orderBy("trials", "desc")
+        .limit(15)
+        .get();
+
+      if (snapshot.empty) {
+        lbStatus.textContent = "No records yet. Complete Chapter 1 to claim Rank #1.";
+        return;
+      }
+
+      lbStatus.textContent = "Ranked by Highest Chapter & Trials Completed";
+      let rank = 1;
+      snapshot.forEach((doc) => {
+        const d = doc.data();
+        const li = document.createElement("li");
+        if (doc.id === currentUser.uid) li.className = "self";
+        li.innerHTML = `
+          <span><span class="lb-rank">#${rank}</span>${d.name || "RUNNER"}</span>
+          <span class="lb-meta">CH ${d.chapter || 1} | ${d.trials || 0} TRIALS</span>
+        `;
+        lbList.appendChild(li);
+        rank++;
+      });
+    } catch (err) {
+      lbStatus.textContent = "Unable to load leaderboard. Check Firestore rules/indexes.";
+      console.warn(err);
+    }
+  }
+
+  function toggleLeaderboard(forceOpen) {
+    if (!isAccountSignedIn()) {
+      openAuthModal("login");
+      return;
+    }
+    const isOpen = leaderboardBox.style.display === "block";
+    const nextState = typeof forceOpen === "boolean" ? forceOpen : !isOpen;
+    if (nextState) {
+      if (document.pointerLockElement) document.exitPointerLock();
+      leaderboardBox.style.display = "block";
+      loadLeaderboard();
+    } else {
+      leaderboardBox.style.display = "none";
+    }
+  }
+
+  openLbTitleBtn.onclick = () => toggleLeaderboard(true);
+  closeLbBtn.onclick = () => toggleLeaderboard(false);
 
   /* Audio Synth */
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -92,8 +416,33 @@
   grid.position.y = -24.9;
   scene.add(grid);
 
-  /* 3D Stickman Builder (Green for Player, Red for Enemies) */
-  function createStickman(colorHex) {
+  /* Floating Callsign Sprite for Multiplayer Runners */
+  function createNameTagSprite(labelText) {
+    const tagCanvas = document.createElement("canvas");
+    tagCanvas.width = 256;
+    tagCanvas.height = 64;
+    const ctx = tagCanvas.getContext("2d");
+    ctx.fillStyle = "rgba(9, 4, 20, 0.78)";
+    ctx.fillRect(16, 12, 224, 40);
+    ctx.strokeStyle = "#00ff88";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(16, 12, 224, 40);
+    ctx.fillStyle = "#00ff88";
+    ctx.font = "bold 22px Courier New, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(labelText, 128, 33);
+
+    const tex = new THREE.CanvasTexture(tagCanvas);
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.set(3.2, 0.8, 1);
+    sprite.position.y = 2.85;
+    return sprite;
+  }
+
+  /* 3D Stickman Builder (Green for Runners, Red for Enemies) */
+  function createStickman(colorHex, labelName = "") {
     const group = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({
       color: colorHex,
@@ -129,6 +478,10 @@
     const leftLeg = makeLimb(-0.15, 0.95, 0.95);
     const rightLeg = makeLimb(0.15, 0.95, 0.95);
 
+    if (labelName) {
+      group.add(createNameTagSprite(labelName));
+    }
+
     return { group, leftArm, rightArm, leftLeg, rightLeg };
   }
 
@@ -154,6 +507,115 @@
 
   const playerRig = createStickman(0x00ff66);
   scene.add(playerRig.group);
+
+  /* =====================================================================
+     LIVE MULTIPLAYER WORLDS (Requires Signed-In Account)
+     Syncs 3D green stickman positions in the same chapter world
+     ===================================================================== */
+  const multiplayerGroup = new THREE.Group();
+  scene.add(multiplayerGroup);
+
+  const remotePlayers = new Map();
+  let worldPlayersRef = null;
+  let myWorldPlayerRef = null;
+  let lastNetSyncTime = 0;
+
+  function disconnectMultiplayerWorld() {
+    if (worldPlayersRef) {
+      worldPlayersRef.off();
+      worldPlayersRef = null;
+    }
+    if (myWorldPlayerRef) {
+      myWorldPlayerRef.remove().catch(() => {});
+      myWorldPlayerRef = null;
+    }
+    remotePlayers.forEach((rp) => multiplayerGroup.remove(rp.rig.group));
+    remotePlayers.clear();
+  }
+
+  function connectMultiplayerWorld(chapterNum) {
+    disconnectMultiplayerWorld();
+    if (!isAccountSignedIn() || !rtdb) return;
+
+    const uid = currentUser.uid;
+    worldPlayersRef = rtdb.ref(`worlds/chapter_${chapterNum}`);
+    myWorldPlayerRef = worldPlayersRef.child(uid);
+
+    // Automatically remove runner from world when tab closes or disconnects
+    myWorldPlayerRef.onDisconnect().remove();
+
+    worldPlayersRef.on("child_added", (snap) => {
+      if (snap.key === uid) return;
+      const val = snap.val() || {};
+      const rig = createStickman(0x00ff66, val.name || "RUNNER");
+      rig.group.position.set(val.x || 0, val.y || 0, val.z || 0);
+      multiplayerGroup.add(rig.group);
+      remotePlayers.set(snap.key, {
+        rig,
+        targetX: val.x || 0,
+        targetY: val.y || 0,
+        targetZ: val.z || 0,
+        targetRotY: val.rotY || 0,
+        airborne: Boolean(val.airborne),
+        moving: Boolean(val.moving),
+        phase: 0,
+      });
+    });
+
+    worldPlayersRef.on("child_changed", (snap) => {
+      if (snap.key === uid) return;
+      const rp = remotePlayers.get(snap.key);
+      const val = snap.val();
+      if (!rp || !val) return;
+      rp.targetX = val.x;
+      rp.targetY = val.y;
+      rp.targetZ = val.z;
+      rp.targetRotY = val.rotY || 0;
+      rp.airborne = Boolean(val.airborne);
+      rp.moving = Boolean(val.moving);
+    });
+
+    worldPlayersRef.on("child_removed", (snap) => {
+      const rp = remotePlayers.get(snap.key);
+      if (rp) {
+        multiplayerGroup.remove(rp.rig.group);
+        remotePlayers.delete(snap.key);
+      }
+    });
+  }
+
+  function broadcastLocalPlayerState(now, isMoving) {
+    if (!isAccountSignedIn() || !myWorldPlayerRef || !started) return;
+    if (now - lastNetSyncTime < 65) return; // ~15 updates/sec
+    lastNetSyncTime = now;
+
+    myWorldPlayerRef.set({
+      name: accountData.name,
+      x: Number(player.x.toFixed(2)),
+      y: Number((player.y - player.height).toFixed(2)),
+      z: Number(player.z.toFixed(2)),
+      rotY: Number(playerRig.group.rotation.y.toFixed(2)),
+      airborne: !player.ground,
+      moving: isMoving,
+      ts: firebase.database.ServerValue.TIMESTAMP,
+    });
+  }
+
+  function updateRemotePlayersVisuals() {
+    remotePlayers.forEach((rp) => {
+      const g = rp.rig.group;
+      g.position.x += (rp.targetX - g.position.x) * 0.22;
+      g.position.y += (rp.targetY - g.position.y) * 0.22;
+      g.position.z += (rp.targetZ - g.position.z) * 0.22;
+      g.rotation.y = rp.targetRotY;
+      if (rp.moving) rp.phase += 0.22;
+      animateStickman(rp.rig, rp.phase, rp.airborne, rp.moving);
+    });
+  }
+
+  window.addEventListener("beforeunload", () => {
+    if (myWorldPlayerRef) myWorldPlayerRef.remove();
+  });
 
   /* Story Chapters across 100 Levels */
   const STORY_ARCS = [
@@ -218,20 +680,6 @@
     const arc = STORY_ARCS.find((a) => lvl <= a.maxLvl) || STORY_ARCS[STORY_ARCS.length - 1];
     const line = arc.lines[(lvl - 1) % arc.lines.length];
     return { act: arc.act, sky: arc.sky, line };
-  }
-
-  /* Save Data & Linear 100-Level Story Progression */
-  const SAVE_KEY = "parkour_master_hyperform_save";
-  let saveData = JSON.parse(localStorage.getItem(SAVE_KEY) || '{"chapter":1,"completedMissions":0}');
-  let currentLevel = Math.min(100, Math.max(1, saveData.chapter || 1));
-
-  if (currentLevel > 1) {
-    playBtn.textContent = `CONTINUE CHAPTER ${currentLevel}`;
-    resetBtn.classList.remove("hidden");
-  }
-
-  function persistSave() {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
   }
 
   /* Seeded PRNG */
@@ -478,7 +926,7 @@
     updateStoryBanner(lvl, story);
   }
 
-  /* Player Physics State (Bigger Hitboxes) */
+  /* Player Physics State */
   const player = {
     x: 0,
     y: 3.2,
@@ -494,7 +942,7 @@
     walkPhase: 0,
   };
 
-  /* Input State (Keyboard + Touch) */
+  /* Input State */
   const keys = {};
   const touchInput = { moveX: 0, moveY: 0, sprint: false };
   let yaw = 0;
@@ -505,15 +953,19 @@
   const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
 
   window.addEventListener("keydown", (e) => {
+    if (authModal.style.display === "flex") return;
     keys[e.code] = true;
     if (!started && (e.code === "Enter" || e.code === "Space")) startGame();
     if (started && e.code === "Space") handleJump();
     if (started && e.code === "KeyR") respawn();
+    if (e.code === "KeyL") toggleLeaderboard();
   });
   window.addEventListener("keyup", (e) => (keys[e.code] = false));
 
   canvas.addEventListener("click", () => {
-    if (started && !isTouchDevice) canvas.requestPointerLock();
+    if (started && !isTouchDevice && leaderboardBox.style.display !== "block" && authModal.style.display !== "flex") {
+      canvas.requestPointerLock();
+    }
   });
 
   window.addEventListener("mousemove", (e) => {
@@ -643,9 +1095,13 @@
 
   function updateHUD() {
     const activeCP = checkpoints.filter((c) => c.activated).length;
-    hudChapter.textContent = `CHAPTER ${currentLevel} / 100`;
+    const onlineLabel = isAccountSignedIn()
+      ? `ONLINE (${remotePlayers.size + 1} IN WORLD)`
+      : "OFFLINE GUEST (SIGN IN TO SAVE)";
+
+    hudChapter.textContent = `CHAPTER ${currentLevel} / 100 - ${accountData.name}`;
     hudStats.textContent = `TIME: ${levelStats.elapsed.toFixed(1)}s | RESETS: ${levelStats.deaths}`;
-    hudBeacons.textContent = `BEACONS: ${activeCP} / ${checkpoints.length} | 60 FPS SYNC`;
+    hudBeacons.textContent = `BEACONS: ${activeCP} / ${checkpoints.length} | ${onlineLabel}`;
 
     missionList.innerHTML = missions
       .map((m) => {
@@ -659,7 +1115,14 @@
   function startGame() {
     if (started) return;
     started = true;
+    leaderboardBox.style.display = "none";
+    authModal.style.display = "none";
     buildLevel(currentLevel);
+
+    if (isAccountSignedIn()) {
+      connectMultiplayerWorld(currentLevel);
+    }
+
     titleScreen.style.display = "none";
     hud.style.display = "block";
     missionBox.style.display = "block";
@@ -671,17 +1134,22 @@
   }
 
   playBtn.onclick = startGame;
-  resetBtn.onclick = () => {
+  resetBtn.onclick = async () => {
+    if (!isAccountSignedIn()) {
+      openAuthModal("login");
+      return;
+    }
     currentLevel = 1;
-    saveData.chapter = 1;
-    saveData.completedMissions = 0;
-    persistSave();
+    accountData.chapter = 1;
+    accountData.completedMissions = 0;
+    accountData.totalTime = 0;
+    await saveAccountProgressToCloud();
     startGame();
   };
 
   /* Fixed 60 FPS Simulation Step */
   let simTick = 0;
-  function stepSimulation() {
+  function stepSimulation(now) {
     simTick++;
     if (started && !won) {
       levelStats.elapsed += 1 / 60;
@@ -869,20 +1337,30 @@
     ) {
       won = true;
       const passedMissions = missions.filter((m) => m.check()).length;
-      saveData.completedMissions += passedMissions;
-      if (currentLevel < 100) {
-        saveData.chapter = currentLevel + 1;
+      const nextChapter = currentLevel < 100 ? currentLevel + 1 : 100;
+
+      if (isAccountSignedIn()) {
+        accountData.completedMissions += passedMissions;
+        accountData.totalTime += levelStats.elapsed;
+        accountData.chapter = Math.max(accountData.chapter, nextChapter);
+        saveAccountProgressToCloud();
+        showToast(`CHAPTER ${currentLevel} SAVED TO CLOUD - ${passedMissions}/3 TRIALS`, "#ffbe0b");
+      } else {
+        showToast(`CHAPTER ${currentLevel} COMPLETE (SIGN IN TO SAVE PROGRESS)`, "#ffbe0b");
       }
-      persistSave();
+
       playTone(440, "triangle", 0.45, 880);
-      showToast(`CHAPTER ${currentLevel} COMPLETE - ${passedMissions}/3 TRIALS`, "#ffbe0b");
 
       setTimeout(() => {
         if (currentLevel < 100) {
           currentLevel++;
           buildLevel(currentLevel);
+          if (isAccountSignedIn()) {
+            connectMultiplayerWorld(currentLevel);
+          }
         } else {
           showToast("THE SUMMIT IS RESTORED - ALL 100 CHAPTERS COMPLETE", "#00ff88");
+          if (isAccountSignedIn()) toggleLeaderboard(true);
         }
       }, 2200);
     }
@@ -891,6 +1369,7 @@
       respawn();
     }
 
+    const isMoving = horizSpeed > 0.03;
     playerRig.group.position.set(player.x, player.y - player.height, player.z);
     if (horizSpeed > 0.02) {
       const moveAngle = Math.atan2(-player.vx, -player.vz);
@@ -899,7 +1378,9 @@
     } else {
       playerRig.group.rotation.y = yaw;
     }
-    animateStickman(playerRig, player.walkPhase, !player.ground, horizSpeed > 0.03);
+    animateStickman(playerRig, player.walkPhase, !player.ground, isMoving);
+
+    broadcastLocalPlayerState(now, isMoving);
 
     const targetFov = isSprinting && horizSpeed > 0.2 ? 84 : 75;
     camera.fov += (targetFov - camera.fov) * 0.15;
@@ -919,10 +1400,11 @@
     accumulator += frameDelta;
 
     while (accumulator >= FIXED_DT) {
-      stepSimulation();
+      stepSimulation(now);
       accumulator -= FIXED_DT;
     }
 
+    updateRemotePlayersVisuals();
     if (started) updateHUD();
 
     const camDist = 7.5;
