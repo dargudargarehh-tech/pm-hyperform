@@ -19,8 +19,8 @@
   <div id="hud">
     <div id="hudChapter">CHAPTER 1 / 100</div>
     <div id="hudStats">TIME: 0.0s | RESETS: 0</div>
-    <div id="hudBeacons">BEACONS: 0 / 0 | MULTIPLAYER: OFF</div>
-    <div id="hudControls">[WASD / ARROWS] Move - [SPACE] Double Jump - [R] Respawn - [L] Leaderboard - [M] Toggle MP</div>
+    <div id="hudBeacons">BEACONS: 0 / 0 | MODE: SOLO</div>
+    <div id="hudControls">[WASD / ARROWS] Move - [SPACE] Double Jump - [R] Respawn - [L] Leaderboard - [M] Room Menu</div>
   </div>
 
   <!-- Trials Panel -->
@@ -33,10 +33,66 @@
   <div id="leaderboardBox">
     <div class="lb-header">
       <span>TOP RUNNERS</span>
-      <button id="closeLbBtn" type="button">X</button>
+      <button id="closeLbBtn" class="btn btn-icon" type="button">X</button>
     </div>
     <div id="lbStatus">Sign in to access online rankings.</div>
     <ol id="lbList"></ol>
+  </div>
+
+  <!-- Multiplayer Room Modal -->
+  <div id="mpModal">
+    <div class="auth-card mp-card">
+      <div class="auth-header">
+        <span>MULTIPLAYER ROOMS (OPTIONAL)</span>
+        <button id="closeMpBtn" class="btn btn-icon" type="button">X</button>
+      </div>
+      <p class="auth-note" id="mpRoomStatus">
+        Play solo anytime, or host/join a 2–8 player room with a 6-character code.
+      </p>
+
+      <div id="mpActiveRoomPanel" class="hidden">
+        <div class="room-badge">
+          ROOM CODE: <strong id="activeRoomCode">------</strong>
+          <span id="activeRoomCount">(1 / 4)</span>
+        </div>
+        <div id="roomPlayerList" class="room-players"></div>
+        <div class="mp-btn-row">
+          <button id="copyRoomCodeBtn" class="btn btn-cyan" type="button">COPY CODE</button>
+          <button id="leaveRoomBtn" class="btn btn-danger" type="button">LEAVE ROOM</button>
+        </div>
+      </div>
+
+      <div id="mpSetupPanel">
+        <div class="mp-section">
+          <div class="mp-label">CREATE NEW ROOM</div>
+          <div class="mp-inline">
+            <input id="mpRoomName" type="text" maxlength="48" placeholder="Hyperform Lobby" />
+            <select id="mpMaxPlayers" aria-label="Max Players">
+              <option value="2">2 Players</option>
+              <option value="4" selected>4 Players</option>
+              <option value="6">6 Players</option>
+              <option value="8">8 Players</option>
+            </select>
+          </div>
+          <label class="mp-check">
+            <input id="mpIsPublic" type="checkbox" checked />
+            <span>List as Public Room (Quick Joinable)</span>
+          </label>
+          <button id="createRoomBtn" class="btn btn-primary full-w" type="button">HOST ROOM</button>
+        </div>
+
+        <div class="mp-divider">OR JOIN EXISTING ROOM</div>
+
+        <div class="mp-section">
+          <div class="mp-inline">
+            <input id="mpJoinCode" type="text" maxlength="6" placeholder="ENTER 6-DIGIT CODE" />
+            <button id="joinCodeBtn" class="btn btn-cyan" type="button">JOIN CODE</button>
+          </div>
+          <button id="quickJoinBtn" class="btn btn-gold full-w" type="button">QUICK JOIN PUBLIC ROOM</button>
+        </div>
+      </div>
+      <div id="mpError"></div>
+    </div>
   </div>
 
   <!-- Account Modal -->
@@ -44,14 +100,14 @@
     <div class="auth-card">
       <div class="auth-header">
         <span id="authTitle">RUNNER ACCOUNT</span>
-        <button id="closeAuthBtn" type="button">X</button>
+        <button id="closeAuthBtn" class="btn btn-icon" type="button">X</button>
       </div>
       <p class="auth-note">
-        Sign in to sync cloud progress, post to the global leaderboard, and optionally join live multiplayer worlds.
+        Sign in to sync cloud progress, post to the global leaderboard, and optionally join multiplayer rooms.
       </p>
       <div id="authTabs">
-        <button id="tabLogin" type="button" class="active">SIGN IN</button>
-        <button id="tabRegister" type="button">CREATE ACCOUNT</button>
+        <button id="tabLogin" class="btn btn-tab active" type="button">SIGN IN</button>
+        <button id="tabRegister" class="btn btn-tab" type="button">CREATE ACCOUNT</button>
       </div>
       <form id="authForm">
         <div id="callsignFieldWrap" class="field-group hidden">
@@ -67,7 +123,7 @@
           <input id="authPassword" type="password" minlength="6" required placeholder="MIN 6 CHARACTERS" />
         </div>
         <div id="authError"></div>
-        <button id="authSubmitBtn" type="submit">SIGN IN</button>
+        <button id="authSubmitBtn" class="btn btn-primary full-w" type="submit">SIGN IN</button>
       </form>
     </div>
   </div>
@@ -87,21 +143,27 @@
     <div id="btnSprint" class="touch-btn">SPRINT</div>
   </div>
 
-  <!-- Title Overlay (Background Artwork + Controls Only) -->
+  <!-- Title Screen with <img> Background & Upgraded Neon Buttons -->
   <div id="titleScreen">
+    <img
+      id="titleBgImg"
+      src="https://i.postimg.cc/3x314C3q/Neon-Parkour-Master-Hyperform.png"
+      alt="Parkour Master: Hyperform"
+    />
+
     <div id="accountBar">
       <span id="accountStatusText">STATUS: GUEST (CLOUD SAVE &amp; LEADERBOARD LOCKED)</span>
       <div class="account-btns">
-        <button id="openAuthBtn" type="button">SIGN IN / REGISTER</button>
-        <button id="signOutBtn" type="button" class="hidden">SIGN OUT</button>
+        <button id="openAuthBtn" class="btn btn-cyan btn-sm" type="button">SIGN IN / REGISTER</button>
+        <button id="signOutBtn" class="btn btn-danger btn-sm hidden" type="button">SIGN OUT</button>
       </div>
     </div>
 
     <div class="title-actions">
-      <button id="playBtn" type="button">PLAY OFFLINE (CHAPTER 1)</button>
-      <button id="toggleMpBtn" type="button">MULTIPLAYER WORLDS: OFF</button>
-      <button id="openLbTitleBtn" type="button">LEADERBOARD</button>
-      <button id="resetBtn" type="button" class="hidden">RESTART FROM CHAPTER 1</button>
+      <button id="playBtn" class="btn btn-primary btn-lg" type="button">PLAY SOLO (OFFLINE)</button>
+      <button id="openMpBtn" class="btn btn-purple btn-lg" type="button">MULTIPLAYER ROOM: OFF</button>
+      <button id="openLbTitleBtn" class="btn btn-gold btn-lg" type="button">LEADERBOARD</button>
+      <button id="resetBtn" class="btn btn-danger btn-lg hidden" type="button">RESTART CH 1</button>
     </div>
   </div>
 </body>
