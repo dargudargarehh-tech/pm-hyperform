@@ -28,6 +28,256 @@
     console.warn("Firebase initialization failed:", err);
   }
 
+  /* =====================================================================
+     MULTIPLAYER SESSION MANAGER (Room Codes, 2-8 Players, JSON Limit)
+     ===================================================================== */
+  const copy = (value) => JSON.parse(JSON.stringify(value));
+  const LIMIT = 500000;
+
+  function json(value) {
+    const text = JSON.stringify(value);
+    if (text === undefined || new TextEncoder().encode(text).length > LIMIT) {
+      throw new Error("Session data must be JSON and smaller than 500 KB.");
+    }
+    return JSON.parse(text);
+  }
+
+  function settings(input = {}) {
+    const maxPlayers = Number(input.maxPlayers ?? 4);
+    if (!Number.isInteger(maxPlayers) || maxPlayers < 2 || maxPlayers > 8) {
+      throw new Error("Player limit must be an integer from 2 to 8.");
+    }
+    return {
+      name: String(input.name || "Multiplayer").trim().slice(0, 48) || "Multiplayer",
+      isPublic: input.isPublic === true,
+      maxPlayers,
+    };
+  }
+
+  function randomCode(length = 6) {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    return Array.from(crypto.getRandomValues(new Uint8Array(length)), (b) => alphabet[b % 32]).join("");
+  }
+
+  class Multiplayer {
+    constructor({
+      db,
+      auth,
+      collection = "multiplayerRooms",
+      storageKey = "hyperform.multiplayer.v1",
+      storage = globalThis.localStorage,
+      protocol = 1,
+      onChange = () => {},
+      onError = () => {},
+    }) {
+      if (!db || !auth) throw new Error("Pass your own Realtime Database and Firebase Auth instances.");
+      this.db = db;
+      this.auth = auth;
+      this.collection = collection;
+      this.storageKey = storageKey;
+      this.storage = storage;
+      this.protocol = protocol;
+      this.onChange = onChange;
+      this.onError = onError;
+
+      this.roomCode = null;
+      this.roomData = null;
+      this.roomRef = null;
+      this.playerRef = null;
+      this._listener = null;
+    }
+
+    _requireUser() {
+      const user = this.auth.currentUser;
+      if (!user) throw new Error("Sign in to use multiplayer rooms.");
+      return user;
+    }
+
+    _saveLocalSession(code) {
+      try {
+        if (this.storage) {
+          if (code) this.storage.setItem(this.storageKey, code);
+          else this.storage.removeItem(this.storageKey);
+        }
+      } catch (_) {}
+    }
+
+    getSavedRoomCode() {
+      try {
+        return this.storage ? this.storage.getItem(this.storageKey) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async createRoom(inputSettings = {}, playerName = "RUNNER") {
+      try {
+        const user = this._requireUser();
+        await this.leaveRoom();
+
+        const cleanSettings = settings(inputSettings);
+        const code = randomCode(6);
+        const initialRoom = json({
+          code,
+          hostId: user.uid,
+          protocol: this.protocol,
+          settings: cleanSettings,
+          createdAt: Date.now(),
+          players: {
+            [user.uid]: {
+              name: String(playerName).slice(0, 16),
+              chapter: 1,
+              x: 0,
+              y: 0,
+              z: 0,
+              rotY: 0,
+              airborne: false,
+              moving: false,
+            },
+          },
+        });
+
+        await this.db.ref(`${this.collection}/${code}`).set(initialRoom);
+        this._subscribe(code, user.uid);
+        return code;
+      } catch (err) {
+        this.onError(err);
+        throw err;
+      }
+    }
+
+    async joinRoom(rawCode, playerName = "RUNNER") {
+      try {
+        const user = this._requireUser();
+        const code = String(rawCode || "").trim().toUpperCase();
+        if (code.length !== 6) throw new Error("Enter a valid 6-character room code.");
+
+        await this.leaveRoom();
+
+        const roomRef = this.db.ref(`${this.collection}/${code}`);
+        const snap = await roomRef.get();
+        if (!snap.exists()) throw new Error("Room not found.");
+
+        const room = snap.val();
+        if (room.protocol !== this.protocol) {
+          throw new Error("Room version mismatch.");
+        }
+
+        const players = room.players || {};
+        const count = Object.keys(players).length;
+        const maxPlayers = room.settings?.maxPlayers || 4;
+        if (!players[user.uid] && count >= maxPlayers) {
+          throw new Error(`Room is full (${maxPlayers}/${maxPlayers}).`);
+        }
+
+        await roomRef.child(`players/${user.uid}`).set(
+          json({
+            name: String(playerName).slice(0, 16),
+            chapter: 1,
+            x: 0,
+            y: 0,
+            z: 0,
+            rotY: 0,
+            airborne: false,
+            moving: false,
+          })
+        );
+
+        this._subscribe(code, user.uid);
+        return code;
+      } catch (err) {
+        this.onError(err);
+        throw err;
+      }
+    }
+
+    async quickJoin(playerName = "RUNNER") {
+      try {
+        const user = this._requireUser();
+        const snap = await this.db
+          .ref(this.collection)
+          .orderByChild("settings/isPublic")
+          .equalTo(true)
+          .limitToFirst(20)
+          .get();
+
+        if (!snap.exists()) {
+          return await this.createRoom({ name: `${playerName}'s Room`, isPublic: true, maxPlayers: 4 }, playerName);
+        }
+
+        let openCode = null;
+        snap.forEach((child) => {
+          if (openCode) return;
+          const r = child.val();
+          const count = Object.keys(r.players || {}).length;
+          const max = r.settings?.maxPlayers || 4;
+          if (r.protocol === this.protocol && count < max) {
+            openCode = r.code || child.key;
+          }
+        });
+
+        if (openCode) {
+          return await this.joinRoom(openCode, playerName);
+        }
+        return await this.createRoom({ name: `${playerName}'s Room`, isPublic: true, maxPlayers: 4 }, playerName);
+      } catch (err) {
+        this.onError(err);
+        throw err;
+      }
+    }
+
+    _subscribe(code, uid) {
+      this.roomCode = code;
+      this._saveLocalSession(code);
+      this.roomRef = this.db.ref(`${this.collection}/${code}`);
+      this.playerRef = this.roomRef.child(`players/${uid}`);
+      this.playerRef.onDisconnect().remove();
+
+      this._listener = this.roomRef.on("value", (snap) => {
+        if (!snap.exists()) {
+          this.roomCode = null;
+          this.roomData = null;
+          this._saveLocalSession(null);
+          this.onChange(null);
+          return;
+        }
+        this.roomData = copy(snap.val());
+        this.onChange(this.roomData);
+      });
+    }
+
+    async syncPlayerState(state) {
+      if (!this.playerRef || !this.roomCode) return;
+      try {
+        await this.playerRef.set(json(state));
+      } catch (_) {}
+    }
+
+    async leaveRoom() {
+      const user = this.auth.currentUser;
+      if (this.roomRef && this._listener) {
+        this.roomRef.off("value", this._listener);
+      }
+      if (this.roomRef && user) {
+        const playersSnap = await this.roomRef.child("players").get().catch(() => null);
+        const players = playersSnap && playersSnap.exists() ? playersSnap.val() : {};
+        delete players[user.uid];
+        if (Object.keys(players).length === 0) {
+          await this.roomRef.remove().catch(() => {});
+        } else {
+          await this.roomRef.child(`players/${user.uid}`).remove().catch(() => {});
+        }
+      }
+      this.roomCode = null;
+      this.roomData = null;
+      this.roomRef = null;
+      this.playerRef = null;
+      this._listener = null;
+      this._saveLocalSession(null);
+      this.onChange(null);
+    }
+  }
+
   /* DOM References */
   const canvas = document.getElementById("gameCanvas");
   const hud = document.getElementById("hud");
@@ -50,8 +300,28 @@
   const btnSprint = document.getElementById("btnSprint");
   const titleScreen = document.getElementById("titleScreen");
   const playBtn = document.getElementById("playBtn");
-  const toggleMpBtn = document.getElementById("toggleMpBtn");
+  const openMpBtn = document.getElementById("openMpBtn");
   const resetBtn = document.getElementById("resetBtn");
+
+  /* Multiplayer Modal References */
+  const mpModal = document.getElementById("mpModal");
+  const closeMpBtn = document.getElementById("closeMpBtn");
+  const mpRoomStatus = document.getElementById("mpRoomStatus");
+  const mpActiveRoomPanel = document.getElementById("mpActiveRoomPanel");
+  const mpSetupPanel = document.getElementById("mpSetupPanel");
+  const activeRoomCode = document.getElementById("activeRoomCode");
+  const activeRoomCount = document.getElementById("activeRoomCount");
+  const roomPlayerList = document.getElementById("roomPlayerList");
+  const copyRoomCodeBtn = document.getElementById("copyRoomCodeBtn");
+  const leaveRoomBtn = document.getElementById("leaveRoomBtn");
+  const mpRoomName = document.getElementById("mpRoomName");
+  const mpMaxPlayers = document.getElementById("mpMaxPlayers");
+  const mpIsPublic = document.getElementById("mpIsPublic");
+  const createRoomBtn = document.getElementById("createRoomBtn");
+  const mpJoinCode = document.getElementById("mpJoinCode");
+  const joinCodeBtn = document.getElementById("joinCodeBtn");
+  const quickJoinBtn = document.getElementById("quickJoinBtn");
+  const mpError = document.getElementById("mpError");
 
   /* Account UI References */
   const accountStatusText = document.getElementById("accountStatusText");
@@ -69,9 +339,8 @@
   const authSubmitBtn = document.getElementById("authSubmitBtn");
   const authForm = document.getElementById("authForm");
 
-  /* Account, Cloud Save & Optional Multiplayer State */
+  /* Account & Cloud Save State */
   let currentUser = null;
-  let multiplayerEnabled = false;
   let accountData = {
     name: "GUEST",
     chapter: 1,
@@ -80,55 +349,132 @@
   };
   let currentLevel = 1;
   let authMode = "login";
+  let mpSession = null;
 
   function isAccountSignedIn() {
     return Boolean(firebaseConfigured && currentUser);
   }
 
-  function updateMultiplayerToggleUI() {
+  /* Initialize Optional Multiplayer Instance */
+  if (firebaseConfigured && rtdb && auth) {
+    mpSession = new Multiplayer({
+      db: rtdb,
+      auth: auth,
+      collection: "multiplayerRooms",
+      protocol: 1,
+      onChange: (room) => {
+        syncRemotePlayersFromRoom(room);
+        refreshMultiplayerUI(room);
+      },
+      onError: (err) => {
+        mpError.textContent = err.message || "Multiplayer error.";
+      },
+    });
+  }
+
+  function refreshMultiplayerUI(room) {
     if (!isAccountSignedIn()) {
-      multiplayerEnabled = false;
-      toggleMpBtn.textContent = "MULTIPLAYER WORLDS: SIGN IN REQUIRED";
-      toggleMpBtn.classList.remove("mp-active");
+      openMpBtn.textContent = "MULTIPLAYER ROOM: OFF";
+      openMpBtn.classList.remove("mp-active");
+      mpActiveRoomPanel.classList.add("hidden");
+      mpSetupPanel.classList.remove("hidden");
       return;
     }
 
-    if (multiplayerEnabled) {
-      toggleMpBtn.textContent = "MULTIPLAYER WORLDS: ON";
-      toggleMpBtn.classList.add("mp-active");
+    if (room && room.code) {
+      const players = room.players || {};
+      const entries = Object.entries(players);
+      const maxP = room.settings?.maxPlayers || 4;
+
+      openMpBtn.textContent = `ROOM: ${room.code} (${entries.length}/${maxP})`;
+      openMpBtn.classList.add("mp-active");
+
+      mpActiveRoomPanel.classList.remove("hidden");
+      mpSetupPanel.classList.add("hidden");
+      activeRoomCode.textContent = room.code;
+      activeRoomCount.textContent = `(${entries.length} / ${maxP} PLAYERS)`;
+      mpRoomStatus.textContent = `Connected to "${room.settings?.name || "Multiplayer"}"`;
+
+      roomPlayerList.innerHTML = entries
+        .map(
+          ([uid, p]) =>
+            `<div>${p.name || "RUNNER"} — Chapter ${p.chapter || 1}${uid === room.hostId ? " [HOST]" : ""}</div>`
+        )
+        .join("");
     } else {
-      toggleMpBtn.textContent = "MULTIPLAYER WORLDS: OFF (SOLO)";
-      toggleMpBtn.classList.remove("mp-active");
+      openMpBtn.textContent = "MULTIPLAYER ROOM: OFF (SOLO)";
+      openMpBtn.classList.remove("mp-active");
+      mpActiveRoomPanel.classList.add("hidden");
+      mpSetupPanel.classList.remove("hidden");
+      mpRoomStatus.textContent = "Play solo anytime, or host/join a 2–8 player room with a 6-character code.";
     }
   }
 
-  function toggleMultiplayerOption() {
+  function openMultiplayerModal() {
     if (!isAccountSignedIn()) {
       openAuthModal("login");
       return;
     }
-    multiplayerEnabled = !multiplayerEnabled;
-    updateMultiplayerToggleUI();
-    refreshAccountUI();
-
-    if (started) {
-      if (multiplayerEnabled) {
-        connectMultiplayerWorld(currentLevel);
-        showToast("MULTIPLAYER WORLD JOINED", "#00ff88");
-      } else {
-        disconnectMultiplayerWorld();
-        showToast("SWITCHED TO SOLO WORLD", "#00d4ff");
-      }
-    }
+    mpError.textContent = "";
+    if (document.pointerLockElement) document.exitPointerLock();
+    mpModal.style.display = "flex";
+    refreshMultiplayerUI(mpSession ? mpSession.roomData : null);
   }
 
-  toggleMpBtn.onclick = toggleMultiplayerOption;
+  openMpBtn.onclick = openMultiplayerModal;
+  closeMpBtn.onclick = () => (mpModal.style.display = "none");
+
+  createRoomBtn.onclick = async () => {
+    if (!mpSession) return;
+    mpError.textContent = "";
+    try {
+      const code = await mpSession.createRoom(
+        {
+          name: mpRoomName.value || `${accountData.name}'s Room`,
+          maxPlayers: Number(mpMaxPlayers.value),
+          isPublic: mpIsPublic.checked,
+        },
+        accountData.name
+      );
+      showToast(`ROOM ${code} CREATED`, "#00ff88");
+    } catch (_) {}
+  };
+
+  joinCodeBtn.onclick = async () => {
+    if (!mpSession) return;
+    mpError.textContent = "";
+    try {
+      const code = await mpSession.joinRoom(mpJoinCode.value, accountData.name);
+      showToast(`JOINED ROOM ${code}`, "#00ff88");
+    } catch (_) {}
+  };
+
+  quickJoinBtn.onclick = async () => {
+    if (!mpSession) return;
+    mpError.textContent = "";
+    try {
+      const code = await mpSession.quickJoin(accountData.name);
+      showToast(`CONNECTED TO ROOM ${code}`, "#00ff88");
+    } catch (_) {}
+  };
+
+  copyRoomCodeBtn.onclick = () => {
+    if (mpSession && mpSession.roomCode) {
+      navigator.clipboard?.writeText(mpSession.roomCode);
+      showToast(`COPIED CODE: ${mpSession.roomCode}`, "#00d4ff");
+    }
+  };
+
+  leaveRoomBtn.onclick = async () => {
+    if (!mpSession) return;
+    await mpSession.leaveRoom();
+    showToast("LEFT MULTIPLAYER ROOM", "#ffbe0b");
+  };
 
   function refreshAccountUI() {
-    updateMultiplayerToggleUI();
+    refreshMultiplayerUI(mpSession ? mpSession.roomData : null);
     if (isAccountSignedIn()) {
-      const mpLabel = multiplayerEnabled ? "MULTIPLAYER ON" : "SOLO CLOUD";
-      accountStatusText.textContent = `ACCOUNT: ${accountData.name} | CLOUD SAVE ACTIVE (${mpLabel})`;
+      accountStatusText.textContent = `ACCOUNT: ${accountData.name} | CLOUD SAVE ACTIVE`;
       accountStatusText.style.color = "#00ff88";
       openAuthBtn.classList.add("hidden");
       signOutBtn.classList.remove("hidden");
@@ -140,12 +486,11 @@
         resetBtn.classList.add("hidden");
       }
     } else {
-      accountStatusText.textContent =
-        "STATUS: GUEST (SIGN IN FOR CLOUD SAVE & LEADERBOARD)";
+      accountStatusText.textContent = "STATUS: GUEST (SIGN IN FOR CLOUD SAVE & LEADERBOARD)";
       accountStatusText.style.color = "#00d4ff";
       openAuthBtn.classList.remove("hidden");
       signOutBtn.classList.add("hidden");
-      playBtn.textContent = "PLAY OFFLINE (NO SAVE)";
+      playBtn.textContent = "PLAY SOLO (OFFLINE)";
       resetBtn.classList.add("hidden");
     }
   }
@@ -287,8 +632,7 @@
 
   signOutBtn.onclick = async () => {
     if (!auth) return;
-    disconnectMultiplayerWorld();
-    multiplayerEnabled = false;
+    if (mpSession) await mpSession.leaveRoom();
     await auth.signOut();
     currentUser = null;
     accountData = { name: "GUEST", chapter: 1, completedMissions: 0, totalTime: 0 };
@@ -302,15 +646,9 @@
       currentUser = user;
       if (user) {
         await loadAccountCloudSave(user);
-        if (started) {
-          buildLevel(currentLevel);
-          if (multiplayerEnabled) {
-            connectMultiplayerWorld(currentLevel);
-          }
-        }
+        if (started) buildLevel(currentLevel);
       } else {
-        disconnectMultiplayerWorld();
-        multiplayerEnabled = false;
+        if (mpSession) await mpSession.leaveRoom();
         accountData = { name: "GUEST", chapter: 1, completedMissions: 0, totalTime: 0 };
         currentLevel = 1;
         refreshAccountUI();
@@ -320,7 +658,7 @@
     refreshAccountUI();
   }
 
-  /* Realtime Database Leaderboard (Account Gated) */
+  /* Realtime Database Leaderboard */
   async function loadLeaderboard() {
     lbList.innerHTML = "";
 
@@ -334,11 +672,7 @@
 
     lbStatus.textContent = "Loading top runners...";
     try {
-      const snapshot = await rtdb
-        .ref("leaderboard")
-        .orderByChild("score")
-        .limitToLast(15)
-        .get();
+      const snapshot = await rtdb.ref("leaderboard").orderByChild("score").limitToLast(15).get();
 
       if (!snapshot.exists()) {
         lbStatus.textContent = "No records yet. Complete Chapter 1 to claim Rank #1.";
@@ -486,7 +820,7 @@
     return sprite;
   }
 
-  /* 3D Stickman Builder (Green for Runners, Red for Enemies) */
+  /* 3D Stickman Builder */
   function createStickman(colorHex, labelName = "") {
     const group = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({
@@ -553,97 +887,79 @@
   const playerRig = createStickman(0x00ff66);
   scene.add(playerRig.group);
 
-  /* Optional Live Multiplayer Worlds (Realtime Database) */
+  /* Render Room Peers in 3D Scene */
   const multiplayerGroup = new THREE.Group();
   scene.add(multiplayerGroup);
 
   const remotePlayers = new Map();
-  let worldPlayersRef = null;
-  let myWorldPlayerRef = null;
   let lastNetSyncTime = 0;
 
-  function disconnectMultiplayerWorld() {
-    if (worldPlayersRef) {
-      worldPlayersRef.off();
-      worldPlayersRef = null;
-    }
-    if (myWorldPlayerRef) {
-      myWorldPlayerRef.remove().catch(() => {});
-      myWorldPlayerRef = null;
-    }
-    remotePlayers.forEach((rp) => multiplayerGroup.remove(rp.rig.group));
-    remotePlayers.clear();
-  }
+  function syncRemotePlayersFromRoom(room) {
+    const activeIds = new Set();
+    if (room && room.players && currentUser) {
+      for (const [uid, val] of Object.entries(room.players)) {
+        if (uid === currentUser.uid) continue;
+        activeIds.add(uid);
 
-  function connectMultiplayerWorld(chapterNum) {
-    disconnectMultiplayerWorld();
-    if (!isAccountSignedIn() || !multiplayerEnabled || !rtdb) return;
-
-    const uid = currentUser.uid;
-    worldPlayersRef = rtdb.ref(`worlds/chapter_${chapterNum}`);
-    myWorldPlayerRef = worldPlayersRef.child(uid);
-
-    myWorldPlayerRef.onDisconnect().remove();
-
-    worldPlayersRef.on("child_added", (snap) => {
-      if (snap.key === uid) return;
-      const val = snap.val() || {};
-      const rig = createStickman(0x00ff66, val.name || "RUNNER");
-      rig.group.position.set(val.x || 0, val.y || 0, val.z || 0);
-      multiplayerGroup.add(rig.group);
-      remotePlayers.set(snap.key, {
-        rig,
-        targetX: val.x || 0,
-        targetY: val.y || 0,
-        targetZ: val.z || 0,
-        targetRotY: val.rotY || 0,
-        airborne: Boolean(val.airborne),
-        moving: Boolean(val.moving),
-        phase: 0,
-      });
-    });
-
-    worldPlayersRef.on("child_changed", (snap) => {
-      if (snap.key === uid) return;
-      const rp = remotePlayers.get(snap.key);
-      const val = snap.val();
-      if (!rp || !val) return;
-      rp.targetX = val.x;
-      rp.targetY = val.y;
-      rp.targetZ = val.z;
-      rp.targetRotY = val.rotY || 0;
-      rp.airborne = Boolean(val.airborne);
-      rp.moving = Boolean(val.moving);
-    });
-
-    worldPlayersRef.on("child_removed", (snap) => {
-      const rp = remotePlayers.get(snap.key);
-      if (rp) {
-        multiplayerGroup.remove(rp.rig.group);
-        remotePlayers.delete(snap.key);
+        let rp = remotePlayers.get(uid);
+        if (!rp) {
+          const rig = createStickman(0x00ff66, val.name || "RUNNER");
+          rig.group.position.set(val.x || 0, val.y || 0, val.z || 0);
+          multiplayerGroup.add(rig.group);
+          rp = {
+            rig,
+            targetX: val.x || 0,
+            targetY: val.y || 0,
+            targetZ: val.z || 0,
+            targetRotY: val.rotY || 0,
+            airborne: Boolean(val.airborne),
+            moving: Boolean(val.moving),
+            chapter: val.chapter || 1,
+            phase: 0,
+          };
+          remotePlayers.set(uid, rp);
+        } else {
+          rp.targetX = val.x ?? rp.targetX;
+          rp.targetY = val.y ?? rp.targetY;
+          rp.targetZ = val.z ?? rp.targetZ;
+          rp.targetRotY = val.rotY ?? rp.targetRotY;
+          rp.airborne = Boolean(val.airborne);
+          rp.moving = Boolean(val.moving);
+          rp.chapter = val.chapter || 1;
+        }
+        // Only show players currently on the same chapter
+        rp.rig.group.visible = rp.chapter === currentLevel;
       }
-    });
+    }
+
+    for (const [uid, rp] of remotePlayers.entries()) {
+      if (!activeIds.has(uid)) {
+        multiplayerGroup.remove(rp.rig.group);
+        remotePlayers.delete(uid);
+      }
+    }
   }
 
   function broadcastLocalPlayerState(now, isMoving) {
-    if (!isAccountSignedIn() || !multiplayerEnabled || !myWorldPlayerRef || !started) return;
-    if (now - lastNetSyncTime < 65) return;
+    if (!mpSession || !mpSession.roomCode || !started) return;
+    if (now - lastNetSyncTime < 75) return;
     lastNetSyncTime = now;
 
-    myWorldPlayerRef.set({
+    mpSession.syncPlayerState({
       name: accountData.name,
+      chapter: currentLevel,
       x: Number(player.x.toFixed(2)),
       y: Number((player.y - player.height).toFixed(2)),
       z: Number(player.z.toFixed(2)),
       rotY: Number(playerRig.group.rotation.y.toFixed(2)),
       airborne: !player.ground,
       moving: isMoving,
-      ts: firebase.database.ServerValue.TIMESTAMP,
     });
   }
 
   function updateRemotePlayersVisuals() {
     remotePlayers.forEach((rp) => {
+      if (!rp.rig.group.visible) return;
       const g = rp.rig.group;
       g.position.x += (rp.targetX - g.position.x) * 0.22;
       g.position.y += (rp.targetY - g.position.y) * 0.22;
@@ -655,7 +971,7 @@
   }
 
   window.addEventListener("beforeunload", () => {
-    if (myWorldPlayerRef) myWorldPlayerRef.remove();
+    if (mpSession && mpSession.playerRef) mpSession.playerRef.remove();
   });
 
   /* Story Chapters across 100 Levels */
@@ -964,6 +1280,10 @@
     levelStats = { deaths: 0, doubleJumps: 0, stomps: 0, elapsed: 0 };
     missions = generateMissions(lvl, stepCount);
 
+    if (mpSession && mpSession.roomData) {
+      syncRemotePlayersFromRoom(mpSession.roomData);
+    }
+
     updateStoryBanner(lvl, story);
   }
 
@@ -994,18 +1314,24 @@
   const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
 
   window.addEventListener("keydown", (e) => {
-    if (authModal.style.display === "flex") return;
+    if (authModal.style.display === "flex" || mpModal.style.display === "flex") return;
     keys[e.code] = true;
     if (!started && (e.code === "Enter" || e.code === "Space")) startGame();
     if (started && e.code === "Space") handleJump();
     if (started && e.code === "KeyR") respawn();
     if (e.code === "KeyL") toggleLeaderboard();
-    if (e.code === "KeyM") toggleMultiplayerOption();
+    if (e.code === "KeyM") openMultiplayerModal();
   });
   window.addEventListener("keyup", (e) => (keys[e.code] = false));
 
   canvas.addEventListener("click", () => {
-    if (started && !isTouchDevice && leaderboardBox.style.display !== "block" && authModal.style.display !== "flex") {
+    if (
+      started &&
+      !isTouchDevice &&
+      leaderboardBox.style.display !== "block" &&
+      authModal.style.display !== "flex" &&
+      mpModal.style.display !== "flex"
+    ) {
       canvas.requestPointerLock();
     }
   });
@@ -1137,16 +1463,14 @@
 
   function updateHUD() {
     const activeCP = checkpoints.filter((c) => c.activated).length;
-    let mpLabel = "MULTIPLAYER: OFF";
-    if (isAccountSignedIn() && multiplayerEnabled) {
-      mpLabel = `MULTIPLAYER: ON (${remotePlayers.size + 1} IN WORLD)`;
-    } else if (isAccountSignedIn()) {
-      mpLabel = "SOLO (PRESS M FOR MP)";
-    }
+    const modeLabel =
+      mpSession && mpSession.roomCode
+        ? `ROOM ${mpSession.roomCode} (${Object.keys(mpSession.roomData?.players || {}).length} ONLINE)`
+        : "MODE: SOLO";
 
     hudChapter.textContent = `CHAPTER ${currentLevel} / 100 - ${accountData.name}`;
     hudStats.textContent = `TIME: ${levelStats.elapsed.toFixed(1)}s | RESETS: ${levelStats.deaths}`;
-    hudBeacons.textContent = `BEACONS: ${activeCP} / ${checkpoints.length} | ${mpLabel}`;
+    hudBeacons.textContent = `BEACONS: ${activeCP} / ${checkpoints.length} | ${modeLabel}`;
 
     missionList.innerHTML = missions
       .map((m) => {
@@ -1162,11 +1486,8 @@
     started = true;
     leaderboardBox.style.display = "none";
     authModal.style.display = "none";
+    mpModal.style.display = "none";
     buildLevel(currentLevel);
-
-    if (isAccountSignedIn() && multiplayerEnabled) {
-      connectMultiplayerWorld(currentLevel);
-    }
 
     titleScreen.style.display = "none";
     hud.style.display = "block";
@@ -1400,9 +1721,6 @@
         if (currentLevel < 100) {
           currentLevel++;
           buildLevel(currentLevel);
-          if (isAccountSignedIn() && multiplayerEnabled) {
-            connectMultiplayerWorld(currentLevel);
-          }
         } else {
           showToast("THE SUMMIT IS RESTORED - ALL 100 CHAPTERS COMPLETE", "#00ff88");
           if (isAccountSignedIn()) toggleLeaderboard(true);
