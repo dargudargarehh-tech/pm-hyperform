@@ -48,7 +48,7 @@
       platEdge: 0x00ff88,
       platMoving: 0x9b5de5,
       lines: [
-        "Crimson sentinels patrol the molten foundry bridges. Leap past them or stomp from above.",
+        "Step up to the Ashen Throne behind you to claim your starter sword.",
         "Every beacon you light restores power to the outer foundry grid.",
         "Long ago, runners crossed these catwalks to carry sparks to the upper spire.",
         "The lower struts are fracturing. Trust your momentum and watch the gaps.",
@@ -93,7 +93,7 @@
       platMoving: 0x38b000,
       lines: [
         "Bio-luminescent spores drift above the emerald acid marshes.",
-        "Red sentinels guard the filtration walkways. Stomp them to clear the path.",
+        "Red sentinels guard the filtration walkways. Slash or stomp them to clear the path.",
         "Thermal vents launch runners high through the canopy mist.",
         "Reach the upper dome before the spore fog thickens.",
       ],
@@ -160,7 +160,7 @@
       lines: [
         "Neon laser grids stretch endlessly beneath a magenta horizon.",
         "Every platform pulses in sync with the Hyperform mainframe.",
-        "Red sentries patrol the retro-grid highways—strike from above.",
+        "Red sentries patrol the retro-grid highways—strike them down.",
         "Ride the synth-wave all the way to Level 100.",
       ],
     },
@@ -256,6 +256,39 @@
 
   function getWorldConfig(worldNum) {
     return WORLDS[worldNum - 1] || WORLDS[0];
+  }
+
+  /* =====================================================================
+     10 WORLD SWORD TIERS + FINAL CHOSEN ONE BLADE
+     ===================================================================== */
+  const WORLD_SWORDS = [
+    { world: 1, name: "ASHEN INITIATE BLADE", hilt: 0x8d99ae, guard: 0x00ff88, blade: 0xd8e2dc, glow: false, length: 1.55, reach: 4.2, cooldown: 20 },
+    { world: 2, name: "HYDRO-PULSE SABER", hilt: 0x1d3557, guard: 0x00e5ff, blade: 0x48cae4, glow: true, length: 1.62, reach: 4.5, cooldown: 19 },
+    { world: 3, name: "VENOM-FANG KATANA", hilt: 0x1b4332, guard: 0x70ff75, blade: 0x52b788, glow: true, length: 1.68, reach: 4.8, cooldown: 18 },
+    { world: 4, name: "GLACIAL FROSTBRAND", hilt: 0x2b2d42, guard: 0xa6e1fa, blade: 0xe0fbfc, glow: true, length: 1.74, reach: 5.1, cooldown: 17 },
+    { world: 5, name: "SOLAR FLARE CLAYMORE", hilt: 0x5c2018, guard: 0xffb703, blade: 0xfb8500, glow: true, length: 1.80, reach: 5.4, cooldown: 16 },
+    { world: 6, name: "SYNTHWAVE LASER-EDGE", hilt: 0x240046, guard: 0xff4dff, blade: 0xf72585, glow: true, length: 1.86, reach: 5.7, cooldown: 15 },
+    { world: 7, name: "OBSIDIAN ECLIPSE BLADE", hilt: 0x10002b, guard: 0xc77dff, blade: 0x7b2cbf, glow: true, length: 1.92, reach: 6.0, cooldown: 14 },
+    { world: 8, name: "JADE SKY-TEMPLE REAVER", hilt: 0x0b2545, guard: 0x80ffdb, blade: 0x64dfdf, glow: true, length: 1.98, reach: 6.3, cooldown: 13 },
+    { world: 9, name: "CRIMSON NEXUS HALBERD", hilt: 0x370617, guard: 0xff758f, blade: 0xff0a37, glow: true, length: 2.05, reach: 6.6, cooldown: 12 },
+    { world: 10, name: "AETHERIUM STARLIGHT BLADE", hilt: 0xffbe0b, guard: 0xffe169, blade: 0xfff3b0, glow: true, length: 2.12, reach: 7.0, cooldown: 11 },
+  ];
+
+  const CHOSEN_ONE_SWORD = {
+    world: 10,
+    name: "BLADE OF THE CHOSEN ONE",
+    hilt: 0xffd60a,
+    guard: 0xffbe0b,
+    blade: 0x00ffff,
+    glow: true,
+    length: 2.35,
+    reach: 7.8,
+    cooldown: 10,
+  };
+
+  function getSwordSpec(worldNum, isChosen = false) {
+    if (isChosen) return CHOSEN_ONE_SWORD;
+    return WORLD_SWORDS[worldNum - 1] || WORLD_SWORDS[0];
   }
 
   /* =====================================================================
@@ -1200,38 +1233,62 @@
   const playerRig = createStickman(0x00ff66);
   scene.add(playerRig.group);
 
-  /* Chosen One Sword Builder */
-  function createChosenSword() {
+  /* World Sword & Chosen One Sword Builder */
+  let swordTierWorld = 0;
+  let hasChosenSword = false;
+  let swordSwingTimer = 0;
+
+  function createSword(spec) {
     const swordGroup = new THREE.Group();
 
     const hilt = new THREE.Mesh(
       new THREE.CylinderGeometry(0.06, 0.06, 0.45, 8),
-      new THREE.MeshStandardMaterial({ color: 0xffd60a, metalness: 0.8, roughness: 0.2 })
+      new THREE.MeshStandardMaterial({ color: spec.hilt, metalness: 0.8, roughness: 0.25 })
     );
     swordGroup.add(hilt);
 
     const guard = new THREE.Mesh(
-      new THREE.BoxGeometry(0.55, 0.1, 0.14),
-      new THREE.MeshStandardMaterial({ color: 0xffbe0b, metalness: 0.8, roughness: 0.2 })
+      new THREE.BoxGeometry(0.58, 0.1, 0.14),
+      new THREE.MeshStandardMaterial({ color: spec.guard, metalness: 0.8, roughness: 0.25 })
     );
     guard.position.y = 0.22;
     swordGroup.add(guard);
 
     const blade = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 1.95, 0.04),
-      new THREE.MeshBasicMaterial({ color: 0x00ffff })
+      new THREE.BoxGeometry(spec.glow ? 0.14 : 0.11, spec.length, 0.04),
+      spec.glow
+        ? new THREE.MeshBasicMaterial({ color: spec.blade })
+        : new THREE.MeshStandardMaterial({ color: spec.blade, metalness: 0.75, roughness: 0.2 })
     );
-    blade.position.y = 1.22;
+    blade.position.y = 0.24 + spec.length / 2;
     swordGroup.add(blade);
 
     return swordGroup;
   }
 
-  const playerSword = createChosenSword();
+  let playerSword = createSword(WORLD_SWORDS[0]);
   playerSword.position.set(0, -0.68, 0.25);
   playerSword.rotation.x = Math.PI / 2.4;
   playerSword.visible = false;
   playerRig.rightArm.add(playerSword);
+
+  function equipPlayerSword(worldNum, isChosen = false) {
+    swordTierWorld = worldNum;
+    hasChosenSword = isChosen;
+    const spec = getSwordSpec(worldNum, isChosen);
+
+    playerRig.rightArm.remove(playerSword);
+    playerSword = createSword(spec);
+    playerSword.position.set(0, -0.68, 0.25);
+    playerSword.rotation.x = Math.PI / 2.4;
+    playerSword.visible = worldNum > 0;
+    playerRig.rightArm.add(playerSword);
+
+    if (btnAttack) {
+      if (isTouchDevice && worldNum > 0) btnAttack.classList.remove("hidden");
+      else btnAttack.classList.add("hidden");
+    }
+  }
 
   /* Render Room Peers in 3D Scene (Filtered by Same World & Level) */
   const multiplayerGroup = new THREE.Group();
@@ -1340,8 +1397,6 @@
   let checkpoints = [];
   let enemies = [];
   let goalOrb = null;
-  let hasChosenSword = false;
-  let swordSwingTimer = 0;
   let thronePedestal = null;
   let throneSwordMesh = null;
   let finalBoss = null;
@@ -1483,7 +1538,7 @@
       },
       {
         id: "stomp",
-        label: "Sentinel Stomp: Defeat 1+ red stickman",
+        label: "Sentinel Slay: Defeat 1+ red stickman",
         check: () => levelStats.stomps >= 1,
         progress: () => `${levelStats.stomps} defeated`,
       },
@@ -1492,7 +1547,10 @@
 
   let storyTimeout = null;
   function updateStoryBanner(worldCfg, lvl) {
-    const line = worldCfg.lines[(lvl - 1) % worldCfg.lines.length];
+    const line =
+      lvl === 1
+        ? `The ${worldCfg.name} Throne awaits behind you—claim the ${getSwordSpec(worldCfg.id, false).name}!`
+        : worldCfg.lines[(lvl - 1) % worldCfg.lines.length];
     storyBanner.style.display = "block";
     storyBanner.style.opacity = "1";
     storyBanner.innerHTML = `<div class="story-header">${worldCfg.name} // LEVEL ${lvl} OF 100</div>"${line}"`;
@@ -1520,15 +1578,16 @@
     enemies = [];
     goalOrb = null;
 
-    hasChosenSword = false;
+    const isWorldStart = lvl === 1;
+    const startingSwordTier = isWorldStart ? worldNum - 1 : worldNum;
+    equipPlayerSword(startingSwordTier, false);
     swordSwingTimer = 0;
-    playerSword.visible = false;
+
     thronePedestal = null;
     throneSwordMesh = null;
     finalBoss = null;
     bossShockwaves = [];
     bossHud.classList.add("hidden");
-    if (btnAttack) btnAttack.classList.add("hidden");
 
     const worldCfg = getWorldConfig(worldNum);
     applyWorldEnvironment(worldCfg);
@@ -1549,6 +1608,49 @@
     spawnPoint.x = 0;
     spawnPoint.y = 3.2;
     spawnPoint.z = 0;
+
+    // World Upgrade Throne on Level 1 of EVERY World (Worlds 1 - 10)
+    if (isWorldStart) {
+      const upgradeSpec = getSwordSpec(worldNum, false);
+
+      const worldThrone = new THREE.Group();
+      worldThrone.position.set(0, 1.0, 5.2);
+
+      const seat = new THREE.Mesh(
+        new THREE.BoxGeometry(3.4, 1.4, 2.2),
+        new THREE.MeshStandardMaterial({ color: worldCfg.platNormal, metalness: 0.6, roughness: 0.3 })
+      );
+      seat.position.y = 0.7;
+      worldThrone.add(seat);
+
+      const back = new THREE.Mesh(
+        new THREE.BoxGeometry(3.6, 5.0, 0.6),
+        new THREE.MeshStandardMaterial({
+          color: upgradeSpec.guard,
+          emissive: upgradeSpec.guard,
+          emissiveIntensity: 0.35,
+        })
+      );
+      back.position.set(0, 2.5, 0.8);
+      worldThrone.add(back);
+      levelGroup.add(worldThrone);
+
+      thronePedestal = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.0, 1.3, 1.1, 16),
+        new THREE.MeshStandardMaterial({
+          color: upgradeSpec.guard,
+          emissive: upgradeSpec.guard,
+          emissiveIntensity: 0.35,
+        })
+      );
+      thronePedestal.position.set(0, 1.55, 2.8);
+      levelGroup.add(thronePedestal);
+
+      throneSwordMesh = createSword(upgradeSpec);
+      throneSwordMesh.position.set(0, 3.0, 2.8);
+      throneSwordMesh.rotation.z = Math.PI;
+      levelGroup.add(throneSwordMesh);
+    }
 
     for (let i = 1; i <= stepCount; i++) {
       const isCheckpoint = i % 8 === 0 && i < stepCount - 2;
@@ -1596,7 +1698,6 @@
     const isFinalBossStage = worldNum === 10 && lvl === 100;
 
     if (isFinalBossStage) {
-      // Celestial Throne & Final Boss Arena
       const arenaZ = cz - 18;
       addPlatform(cx, cy, arenaZ, 44, 2.5, 44, "normal", worldCfg);
 
@@ -1625,7 +1726,7 @@
       thronePedestal.position.set(cx, cy + 2.0, arenaZ - 9);
       levelGroup.add(thronePedestal);
 
-      throneSwordMesh = createChosenSword();
+      throneSwordMesh = createSword(CHOSEN_ONE_SWORD);
       throneSwordMesh.position.set(cx, cy + 3.6, arenaZ - 9);
       throneSwordMesh.rotation.z = Math.PI;
       levelGroup.add(throneSwordMesh);
@@ -1748,8 +1849,7 @@
   window.addEventListener("mouseup", (e) => {
     if (isMouseDragging && e.button === 0) {
       const dragDist = Math.hypot(e.clientX - mouseDownX, e.clientY - mouseDownY);
-      // Clean click (not a camera drag) triggers sword slash when equipped
-      if (dragDist < 6 && hasChosenSword) {
+      if (dragDist < 6 && swordTierWorld > 0) {
         performSwordSlash();
       }
     }
@@ -1772,17 +1872,34 @@
   }
 
   function performSwordSlash() {
-    if (!hasChosenSword || swordSwingTimer > 0) return;
-    swordSwingTimer = 18;
-    playTone(640, "sawtooth", 0.16, 180);
+    if (swordTierWorld <= 0 || swordSwingTimer > 0) return;
+    const spec = getSwordSpec(swordTierWorld, hasChosenSword);
+    swordSwingTimer = spec.cooldown;
+    playTone(540 + swordTierWorld * 35, "sawtooth", 0.16, 180);
+
+    for (const enemy of enemies) {
+      if (enemy.defeated) continue;
+      const d = Math.hypot(
+        player.x - enemy.rig.group.position.x,
+        player.z - enemy.rig.group.position.z
+      );
+      if (d < spec.reach) {
+        enemy.defeated = true;
+        enemy.rig.group.visible = false;
+        levelStats.stomps++;
+        playTone(520, "square", 0.18, 920);
+        showToast(`SENTINEL SLAIN WITH ${spec.name}`, "#00ff88");
+      }
+    }
 
     if (finalBoss && !finalBoss.defeated) {
       const dist = Math.hypot(
         player.x - finalBoss.rig.group.position.x,
         player.z - finalBoss.rig.group.position.z
       );
-      if (dist < 7.5) {
-        finalBoss.hp = Math.max(0, finalBoss.hp - 20);
+      if (dist < spec.reach) {
+        const dmg = hasChosenSword ? 20 : 10;
+        finalBoss.hp = Math.max(0, finalBoss.hp - dmg);
         bossHpFill.style.width = `${(finalBoss.hp / finalBoss.maxHp) * 100}%`;
         playTone(220, "square", 0.22, 90);
         showToast(`DIRECT HIT! TITAN HP: ${finalBoss.hp}%`, "#ffd60a");
@@ -1926,9 +2043,11 @@
       mpSession && mpSession.roomCode
         ? `ROOM ${mpSession.roomCode} (${Object.keys(mpSession.roomData?.players || {}).length} ONLINE)`
         : "MODE: SOLO";
+    const swordLabel =
+      swordTierWorld > 0 ? getSwordSpec(swordTierWorld, hasChosenSword).name : "NONE (VISIT THRONE)";
 
     hudChapter.textContent = `WORLD ${currentWorld}/10 - LEVEL ${currentLevel}/100 - ${accountData.name}`;
-    hudStats.textContent = `TIME: ${levelStats.elapsed.toFixed(1)}s | RESETS: ${levelStats.deaths}`;
+    hudStats.textContent = `TIME: ${levelStats.elapsed.toFixed(1)}s | SWORD: ${swordLabel}`;
     hudBeacons.textContent = `BEACONS: ${activeCP} / ${checkpoints.length} | ${modeLabel}`;
 
     missionList.innerHTML = missions
@@ -2154,21 +2273,26 @@
       }
     }
 
-    // Throne Sword Pickup ("The Throne says you are the Chosen One")
-    if (throneSwordMesh && !hasChosenSword) {
+    // Throne Sword Pickup (Level 1 World Upgrades & World 10 Level 100 Chosen One Blade)
+    if (throneSwordMesh && throneSwordMesh.visible) {
       throneSwordMesh.rotation.y += 0.03;
       const distToThrone = Math.hypot(
         player.x - throneSwordMesh.position.x,
         player.z - throneSwordMesh.position.z
       );
       if (distToThrone < 4.5) {
-        hasChosenSword = true;
         throneSwordMesh.visible = false;
-        playerSword.visible = true;
-        if (isTouchDevice && btnAttack) btnAttack.classList.remove("hidden");
+        const isBossThrone = currentWorld === 10 && currentLevel === 100;
+        equipPlayerSword(currentWorld, isBossThrone);
+        const spec = getSwordSpec(currentWorld, isBossThrone);
+
         playTone(440, "sine", 0.5, 880);
-        bossSubtext.textContent = "THE THRONE SAYS: YOU ARE THE CHOSEN ONE! PRESS [F] OR CLICK TO SLASH!";
-        showToast("THE THRONE SAYS: YOU ARE THE CHOSEN ONE!", "#00ffff");
+        if (isBossThrone) {
+          bossSubtext.textContent = "THE THRONE SAYS: YOU ARE THE CHOSEN ONE! PRESS [F] OR CLICK TO SLASH!";
+          showToast("THE THRONE SAYS: YOU ARE THE CHOSEN ONE!", "#00ffff");
+        } else {
+          showToast(`THRONE UPGRADE: ${spec.name} EQUIPPED!`, "#00ff88");
+        }
       }
     }
 
@@ -2313,7 +2437,8 @@
 
     if (swordSwingTimer > 0) {
       swordSwingTimer--;
-      playerRig.rightArm.rotation.x = -2.2 + (18 - swordSwingTimer) * 0.16;
+      const maxSwing = getSwordSpec(swordTierWorld, hasChosenSword).cooldown;
+      playerRig.rightArm.rotation.x = -2.2 + (maxSwing - swordSwingTimer) * (2.8 / maxSwing);
     }
 
     broadcastLocalPlayerState(now, isMoving);
