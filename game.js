@@ -556,6 +556,7 @@
   const btnSprint = document.getElementById("btnSprint");
   const titleScreen = document.getElementById("titleScreen");
   const playBtn = document.getElementById("playBtn");
+  const howToPlayBtn = document.getElementById("howToPlayBtn");
   const resetBtn = document.getElementById("resetBtn");
 
   /* Top Toolbar Tab Buttons */
@@ -565,6 +566,10 @@
   const tabTitleBtn = document.getElementById("tabTitleBtn");
   const accountStatusText = document.getElementById("accountStatusText");
   const signOutBtn = document.getElementById("signOutBtn");
+
+  /* How To Play Modal References */
+  const howToPlayModal = document.getElementById("howToPlayModal");
+  const closeGuideBtn = document.getElementById("closeGuideBtn");
 
   /* Leaderboard Modal References */
   const leaderboardBox = document.getElementById("leaderboardBox");
@@ -632,27 +637,31 @@
   }
 
   /* =====================================================================
-     TOP TOOLBAR TAB SWITCHER
+     TOP TOOLBAR & MODAL SWITCHER
      ===================================================================== */
   function closeAllOnlineTabs() {
-    authModal.style.display = "none";
-    mpModal.style.display = "none";
-    leaderboardBox.style.display = "none";
-    tabAccountBtn.classList.remove("active-tab");
-    tabMpBtn.classList.remove("active-tab");
-    tabLbBtn.classList.remove("active-tab");
+    if (authModal) authModal.style.display = "none";
+    if (mpModal) mpModal.style.display = "none";
+    if (leaderboardBox) leaderboardBox.style.display = "none";
+    if (howToPlayModal) howToPlayModal.style.display = "none";
+    if (tabAccountBtn) tabAccountBtn.classList.remove("active-tab");
+    if (tabMpBtn) tabMpBtn.classList.remove("active-tab");
+    if (tabLbBtn) tabLbBtn.classList.remove("active-tab");
   }
 
   function openOnlineTab(tabName) {
     const alreadyOpen =
       (tabName === "account" && authModal.style.display === "flex") ||
       (tabName === "mp" && mpModal.style.display === "flex") ||
-      (tabName === "lb" && leaderboardBox.style.display === "block");
+      (tabName === "lb" && leaderboardBox.style.display === "flex") ||
+      (tabName === "guide" && howToPlayModal && howToPlayModal.style.display === "flex");
 
     closeAllOnlineTabs();
     if (alreadyOpen) return;
 
-    if (tabName === "account") {
+    if (tabName === "guide" && howToPlayModal) {
+      howToPlayModal.style.display = "flex";
+    } else if (tabName === "account") {
       refreshAccountModalView("login");
       authModal.style.display = "flex";
       tabAccountBtn.classList.add("active-tab");
@@ -676,12 +685,14 @@
         showToast("SIGN IN TO VIEW LEADERBOARD", "#ffbe0b");
         return;
       }
-      leaderboardBox.style.display = "block";
+      leaderboardBox.style.display = "flex";
       tabLbBtn.classList.add("active-tab");
       loadLeaderboard();
     }
   }
 
+  if (howToPlayBtn) howToPlayBtn.onclick = () => openOnlineTab("guide");
+  if (closeGuideBtn) closeGuideBtn.onclick = closeAllOnlineTabs;
   tabAccountBtn.onclick = () => openOnlineTab("account");
   tabMpBtn.onclick = () => openOnlineTab("mp");
   tabLbBtn.onclick = () => openOnlineTab("lb");
@@ -1267,8 +1278,8 @@
   }
 
   let playerSword = createSword(WORLD_SWORDS[0]);
-  playerSword.position.set(0, -0.68, 0.25);
-  playerSword.rotation.x = Math.PI / 2.4;
+  playerSword.position.set(0, -0.68, -0.22);
+  playerSword.rotation.x = -Math.PI / 2.4;
   playerSword.visible = false;
   playerRig.rightArm.add(playerSword);
 
@@ -1279,8 +1290,8 @@
 
     playerRig.rightArm.remove(playerSword);
     playerSword = createSword(spec);
-    playerSword.position.set(0, -0.68, 0.25);
-    playerSword.rotation.x = Math.PI / 2.4;
+    playerSword.position.set(0, -0.68, -0.22);
+    playerSword.rotation.x = -Math.PI / 2.4;
     playerSword.visible = worldNum > 0;
     playerRig.rightArm.add(playerSword);
 
@@ -1806,7 +1817,8 @@
     if (
       authModal.style.display === "flex" ||
       mpModal.style.display === "flex" ||
-      leaderboardBox.style.display === "block"
+      leaderboardBox.style.display === "flex" ||
+      (howToPlayModal && howToPlayModal.style.display === "flex")
     ) {
       if (e.code === "Escape") closeAllOnlineTabs();
       return;
