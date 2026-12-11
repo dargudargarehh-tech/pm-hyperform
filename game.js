@@ -1,29 +1,26 @@
 (function () {
   /* =====================================================================
-     FIREBASE CONFIGURATION
-     Replace these placeholder values with your Firebase Web App credentials
-     Enable: Authentication (Email/Password), Cloud Firestore, and Realtime Database
+     FIREBASE CONFIGURATION (Authentication + Realtime Database Only)
      ===================================================================== */
   const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    appId: "YOUR_APP_ID",
+    apiKey: "AIzaSyDIwzydAh8ufGF8M7Ij90UJrPOPikSyet4",
+    authDomain: "pm-hyperform.firebaseapp.com",
+    databaseURL: "https://pm-hyperform-default-rtdb.firebaseio.com",
+    projectId: "pm-hyperform",
+    storageBucket: "pm-hyperform.firebasestorage.app",
+    messagingSenderId: "979986921637",
+    appId: "1:979986921637:web:21388ce699c081b3bd754c",
+    measurementId: "G-8NTTGEBRYK",
   };
 
   let auth = null;
-  let db = null;
   let rtdb = null;
   let firebaseConfigured = false;
 
   try {
-    if (window.firebase && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+    if (window.firebase && firebaseConfig.apiKey) {
       firebase.initializeApp(firebaseConfig);
       auth = firebase.auth();
-      db = firebase.firestore();
       rtdb = firebase.database();
       firebaseConfigured = true;
     }
@@ -110,13 +107,13 @@
     }
   }
 
-  /* Load Account Progress Strictly from Firebase Cloud */
+  /* Load Account Progress from Realtime Database */
   async function loadAccountCloudSave(user) {
-    if (!db || !user) return;
+    if (!rtdb || !user) return;
     try {
-      const userDoc = await db.collection("users").doc(user.uid).get();
-      if (userDoc.exists) {
-        const d = userDoc.data();
+      const snap = await rtdb.ref(`users/${user.uid}`).get();
+      if (snap.exists()) {
+        const d = snap.val();
         accountData = {
           name: d.name || user.displayName || "RUNNER",
           chapter: Math.min(100, Math.max(1, d.chapter || 1)),
@@ -124,19 +121,20 @@
           totalTime: d.totalTime || 0,
         };
       } else {
-        const fallbackName = (user.displayName || "RUNNER")
-          .toUpperCase()
-          .replace(/[^A-Z0-9 _-]/g, "")
-          .slice(0, 16) || "RUNNER";
+        const fallbackName =
+          (user.displayName || "RUNNER")
+            .toUpperCase()
+            .replace(/[^A-Z0-9 _-]/g, "")
+            .slice(0, 16) || "RUNNER";
         accountData = {
           name: fallbackName,
           chapter: 1,
           completedMissions: 0,
           totalTime: 0,
         };
-        await db.collection("users").doc(user.uid).set({
+        await rtdb.ref(`users/${user.uid}`).set({
           ...accountData,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.database.ServerValue.TIMESTAMP,
         });
       }
       currentLevel = accountData.chapter;
@@ -147,32 +145,30 @@
     }
   }
 
-  /* Save Progress to Account & Update Leaderboard (Only When Signed In) */
+  /* Save Progress to Account & Update Leaderboard in Realtime Database */
   async function saveAccountProgressToCloud() {
-    if (!isAccountSignedIn() || !db) return;
+    if (!isAccountSignedIn() || !rtdb) return;
+
+    const cleanTime = Number(accountData.totalTime.toFixed(1));
+    const rankScore = accountData.chapter * 10000 + accountData.completedMissions;
 
     try {
-      await db.collection("users").doc(currentUser.uid).set(
-        {
-          name: accountData.name,
-          chapter: accountData.chapter,
-          completedMissions: accountData.completedMissions,
-          totalTime: Number(accountData.totalTime.toFixed(1)),
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        },
-        { merge: true }
-      );
+      await rtdb.ref(`users/${currentUser.uid}`).set({
+        name: accountData.name,
+        chapter: accountData.chapter,
+        completedMissions: accountData.completedMissions,
+        totalTime: cleanTime,
+        updatedAt: firebase.database.ServerValue.TIMESTAMP,
+      });
 
-      await db.collection("leaderboard").doc(currentUser.uid).set(
-        {
-          name: accountData.name,
-          chapter: accountData.chapter,
-          trials: accountData.completedMissions,
-          totalTime: Number(accountData.totalTime.toFixed(1)),
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        },
-        { merge: true }
-      );
+      await rtdb.ref(`leaderboard/${currentUser.uid}`).set({
+        name: accountData.name,
+        chapter: accountData.chapter,
+        trials: accountData.completedMissions,
+        totalTime: cleanTime,
+        score: rankScore,
+        updatedAt: firebase.database.ServerValue.TIMESTAMP,
+      });
     } catch (err) {
       console.warn("Cloud save error:", err);
     }
@@ -207,7 +203,7 @@
     authError.textContent = "";
 
     if (!firebaseConfigured || !auth) {
-      authError.textContent = "Configure firebaseConfig in game.js first.";
+      authError.textContent = "Firebase SDK not loaded.";
       return;
     }
 
@@ -231,9 +227,9 @@
           completedMissions: 0,
           totalTime: 0,
         };
-        await db.collection("users").doc(cred.user.uid).set({
+        await rtdb.ref(`users/${cred.user.uid}`).set({
           ...accountData,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.database.ServerValue.TIMESTAMP,
         });
       } else {
         await auth.signInWithEmailAndPassword(email, password);
@@ -277,11 +273,11 @@
     refreshAccountUI();
   }
 
-  /* Firebase Leaderboard (Account Gated) */
+  /* Realtime Database Leaderboard (Account Gated) */
   async function loadLeaderboard() {
     lbList.innerHTML = "";
 
-    if (!isAccountSignedIn() || !db) {
+    if (!isAccountSignedIn() || !rtdb) {
       lbStatus.textContent = "Account required. Sign in to view and compete on the global leaderboard.";
       const li = document.createElement("li");
       li.innerHTML = `<span>Sign in with a Runner Account to unlock online rankings.</span>`;
@@ -291,33 +287,35 @@
 
     lbStatus.textContent = "Loading top runners...";
     try {
-      const snapshot = await db
-        .collection("leaderboard")
-        .orderBy("chapter", "desc")
-        .orderBy("trials", "desc")
-        .limit(15)
+      const snapshot = await rtdb
+        .ref("leaderboard")
+        .orderByChild("score")
+        .limitToLast(15)
         .get();
 
-      if (snapshot.empty) {
+      if (!snapshot.exists()) {
         lbStatus.textContent = "No records yet. Complete Chapter 1 to claim Rank #1.";
         return;
       }
 
+      const entries = [];
+      snapshot.forEach((child) => {
+        entries.push({ uid: child.key, ...child.val() });
+      });
+      entries.reverse();
+
       lbStatus.textContent = "Ranked by Highest Chapter & Trials Completed";
-      let rank = 1;
-      snapshot.forEach((doc) => {
-        const d = doc.data();
+      entries.forEach((d, idx) => {
         const li = document.createElement("li");
-        if (doc.id === currentUser.uid) li.className = "self";
+        if (d.uid === currentUser.uid) li.className = "self";
         li.innerHTML = `
-          <span><span class="lb-rank">#${rank}</span>${d.name || "RUNNER"}</span>
+          <span><span class="lb-rank">#${idx + 1}</span>${d.name || "RUNNER"}</span>
           <span class="lb-meta">CH ${d.chapter || 1} | ${d.trials || 0} TRIALS</span>
         `;
         lbList.appendChild(li);
-        rank++;
       });
     } catch (err) {
-      lbStatus.textContent = "Unable to load leaderboard. Check Firestore rules/indexes.";
+      lbStatus.textContent = "Unable to load leaderboard. Check Realtime Database rules.";
       console.warn(err);
     }
   }
@@ -508,10 +506,7 @@
   const playerRig = createStickman(0x00ff66);
   scene.add(playerRig.group);
 
-  /* =====================================================================
-     LIVE MULTIPLAYER WORLDS (Requires Signed-In Account)
-     Syncs 3D green stickman positions in the same chapter world
-     ===================================================================== */
+  /* Live Multiplayer Worlds (Realtime Database) */
   const multiplayerGroup = new THREE.Group();
   scene.add(multiplayerGroup);
 
@@ -541,7 +536,6 @@
     worldPlayersRef = rtdb.ref(`worlds/chapter_${chapterNum}`);
     myWorldPlayerRef = worldPlayersRef.child(uid);
 
-    // Automatically remove runner from world when tab closes or disconnects
     myWorldPlayerRef.onDisconnect().remove();
 
     worldPlayersRef.on("child_added", (snap) => {
@@ -586,7 +580,7 @@
 
   function broadcastLocalPlayerState(now, isMoving) {
     if (!isAccountSignedIn() || !myWorldPlayerRef || !started) return;
-    if (now - lastNetSyncTime < 65) return; // ~15 updates/sec
+    if (now - lastNetSyncTime < 65) return;
     lastNetSyncTime = now;
 
     myWorldPlayerRef.set({
