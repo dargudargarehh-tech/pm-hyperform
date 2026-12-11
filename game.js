@@ -29,6 +29,236 @@
   }
 
   /* =====================================================================
+     10 DISTINCT WORLD ENVIRONMENTS (100 LEVELS PER WORLD = 1,000 LEVELS)
+     ===================================================================== */
+  const WORLDS = [
+    {
+      id: 1,
+      name: "WORLD 1: ASHEN FOUNDRY",
+      sky: 0x1a081d,
+      fogDensity: 0.0042,
+      hemiTop: 0xff77aa,
+      hemiBottom: 0x221144,
+      sunColor: 0xffaa55,
+      sunOrb: 0xff5500,
+      seaColor: 0xff2244,
+      gridMain: 0xffaa00,
+      gridSub: 0x880022,
+      platNormal: 0x2b2d42,
+      platEdge: 0x00ff88,
+      platMoving: 0x9b5de5,
+      lines: [
+        "Crimson sentinels patrol the molten foundry bridges. Leap past them or stomp from above.",
+        "Every beacon you light restores power to the outer foundry grid.",
+        "Long ago, runners crossed these catwalks to carry sparks to the upper spire.",
+        "The lower struts are fracturing. Trust your momentum and watch the gaps.",
+      ],
+    },
+    {
+      id: 2,
+      name: "WORLD 2: CYBER OCEAN",
+      sky: 0x04192e,
+      fogDensity: 0.0038,
+      hemiTop: 0x00e5ff,
+      hemiBottom: 0x041224,
+      sunColor: 0x66f0ff,
+      sunOrb: 0x00d4ff,
+      seaColor: 0x0055aa,
+      gridMain: 0x00ffff,
+      gridSub: 0x002b55,
+      platNormal: 0x102a43,
+      platEdge: 0x00e5ff,
+      platMoving: 0x0096c7,
+      lines: [
+        "Above the infinite digital tide, hydro-relays hum with azure current.",
+        "Keep your stride fluid—the sea below pulls down any runner who hesitates.",
+        "Tidal turbines power the violet and cyan kinetic platforms.",
+        "Ascend toward the orbital lighthouse at Level 100.",
+      ],
+    },
+    {
+      id: 3,
+      name: "WORLD 3: TOXIC BIOSPHERE",
+      sky: 0x091f12,
+      fogDensity: 0.0046,
+      hemiTop: 0x70ff75,
+      hemiBottom: 0x0a1c0d,
+      sunColor: 0xb5ff7d,
+      sunOrb: 0x52ff00,
+      seaColor: 0x1f8a2e,
+      gridMain: 0x80ff00,
+      gridSub: 0x0e4716,
+      platNormal: 0x1b3320,
+      platEdge: 0x70ff75,
+      platMoving: 0x38b000,
+      lines: [
+        "Bio-luminescent spores drift above the emerald acid marshes.",
+        "Red sentinels guard the filtration walkways. Stomp them to clear the path.",
+        "Thermal vents launch runners high through the canopy mist.",
+        "Reach the upper dome before the spore fog thickens.",
+      ],
+    },
+    {
+      id: 4,
+      name: "WORLD 4: GLACIAL CITADEL",
+      sky: 0x162b40,
+      fogDensity: 0.0035,
+      hemiTop: 0xd9f2ff,
+      hemiBottom: 0x1b3652,
+      sunColor: 0xffffff,
+      sunOrb: 0xb8e6ff,
+      seaColor: 0x4da6ff,
+      gridMain: 0xe6f7ff,
+      gridSub: 0x2a5c8a,
+      platNormal: 0x2c4a66,
+      platEdge: 0xa6e1fa,
+      platMoving: 0x56cfe1,
+      lines: [
+        "Crystalline ice bridges span the frozen chasms of the Northern Spire.",
+        "High altitude winds test every double jump across the glacier.",
+        "Golden thermal pads melt through the frost to boost your ascent.",
+        "The summit beacon glitters through the sub-zero horizon.",
+      ],
+    },
+    {
+      id: 5,
+      name: "WORLD 5: SOLAR CANYON",
+      sky: 0x2b1205,
+      fogDensity: 0.004,
+      hemiTop: 0xffb703,
+      hemiBottom: 0x3d1308,
+      sunColor: 0xffd166,
+      sunOrb: 0xff9f1c,
+      seaColor: 0xd95d00,
+      gridMain: 0xffbe0b,
+      gridSub: 0x6b2400,
+      platNormal: 0x42210b,
+      platEdge: 0xffb703,
+      platMoving: 0xf77f00,
+      lines: [
+        "Blazing solar flares illuminate the sandstone monoliths of the Canyon.",
+        "Ancient sun-dials drive the moving bridges in relentless rhythm.",
+        "Outrun the heat mirage and chain your leaps across the gorge.",
+        "Only precision carries a runner to the Solar Altar.",
+      ],
+    },
+    {
+      id: 6,
+      name: "WORLD 6: SYNTHWAVE HORIZON",
+      sky: 0x240736,
+      fogDensity: 0.0039,
+      hemiTop: 0xff4dff,
+      hemiBottom: 0x1a0529,
+      sunColor: 0xff70a6,
+      sunOrb: 0xff007f,
+      seaColor: 0x7209b7,
+      gridMain: 0xff00ff,
+      gridSub: 0x3a0ca3,
+      platNormal: 0x2b0947,
+      platEdge: 0xff4dff,
+      platMoving: 0xf72585,
+      lines: [
+        "Neon laser grids stretch endlessly beneath a magenta horizon.",
+        "Every platform pulses in sync with the Hyperform mainframe.",
+        "Red sentries patrol the retro-grid highways—strike from above.",
+        "Ride the synth-wave all the way to Level 100.",
+      ],
+    },
+    {
+      id: 7,
+      name: "WORLD 7: OBSIDIAN ABYSS",
+      sky: 0x08080c,
+      fogDensity: 0.0048,
+      hemiTop: 0x9d4edd,
+      hemiBottom: 0x050508,
+      sunColor: 0xc77dff,
+      sunOrb: 0x5a189a,
+      seaColor: 0x140b24,
+      gridMain: 0x7b2cbf,
+      gridSub: 0x10002b,
+      platNormal: 0x16161d,
+      platEdge: 0xc77dff,
+      platMoving: 0x5a189a,
+      lines: [
+        "You have entered the Obsidian Abyss where only neon edges pierce the dark.",
+        "Trust your spatial instinct—the void swallows every misstep.",
+        "Beacons act as lighthouses across the pitch-black expanse.",
+        "Keep moving forward; the eclipse yields to relentless runners.",
+      ],
+    },
+    {
+      id: 8,
+      name: "WORLD 8: EMERALD SKY-TEMPLE",
+      sky: 0x0d2622,
+      fogDensity: 0.0037,
+      hemiTop: 0x64dfdf,
+      hemiBottom: 0x0b201d,
+      sunColor: 0x80ffdb,
+      sunOrb: 0x48bfe3,
+      seaColor: 0x1b7a6e,
+      gridMain: 0x64dfdf,
+      gridSub: 0x0f4c45,
+      platNormal: 0x183d37,
+      platEdge: 0x80ffdb,
+      platMoving: 0x4ea8de,
+      lines: [
+        "Floating jade sanctuaries drift high above the cloud sea.",
+        "Ancient wind-chimes echo across the suspended temple bridges.",
+        "Master the double jump to link distant sanctuary islands.",
+        "The sky-temple gates open only to those who conquer all 100 trials.",
+      ],
+    },
+    {
+      id: 9,
+      name: "WORLD 9: CRIMSON NEXUS",
+      sky: 0x26040a,
+      fogDensity: 0.0045,
+      hemiTop: 0xff4d6d,
+      hemiBottom: 0x1f0308,
+      sunColor: 0xff758f,
+      sunOrb: 0xff0a37,
+      seaColor: 0x800f2f,
+      gridMain: 0xff4d6d,
+      gridSub: 0x590d22,
+      platNormal: 0x330811,
+      platEdge: 0xff758f,
+      platMoving: 0xc9184a,
+      lines: [
+        "You have breached the Crimson Nexus—stronghold of the Red Sentinels.",
+        "Sentinel patrols are faster and denser here than anywhere before.",
+        "Every gap demands razor-sharp timing and fearless momentum.",
+        "Break through the Nexus core to unlock the final realm.",
+      ],
+    },
+    {
+      id: 10,
+      name: "WORLD 10: AETHERIUM INFINITY",
+      sky: 0x1c1438,
+      fogDensity: 0.0034,
+      hemiTop: 0xffe169,
+      hemiBottom: 0x24194a,
+      sunColor: 0xfff3b0,
+      sunOrb: 0xffd60a,
+      seaColor: 0x5e35b1,
+      gridMain: 0xffd60a,
+      gridSub: 0x311b92,
+      platNormal: 0x291d52,
+      platEdge: 0xffd60a,
+      platMoving: 0xb5179e,
+      lines: [
+        "Welcome to Aetherium Infinity—the celestial crown of Hyperform.",
+        "Golden starlight illuminates the final 100 bridges of the universe.",
+        "At Level 100 awaits the Golden Throne and the Sword of the Chosen One.",
+        "Defeat the Sovereign Hyper-Titan to claim eternal legend.",
+      ],
+    },
+  ];
+
+  function getWorldConfig(worldNum) {
+    return WORLDS[worldNum - 1] || WORLDS[0];
+  }
+
+  /* =====================================================================
      MULTIPLAYER SESSION MANAGER (Room Codes, 2-8 Players, JSON Limit)
      ===================================================================== */
   const copy = (value) => JSON.parse(JSON.stringify(value));
@@ -118,7 +348,8 @@
           players: {
             [user.uid]: {
               name: String(playerName).slice(0, 16),
-              chapter: 1,
+              world: 1,
+              level: 1,
               x: 0,
               y: 0,
               z: 0,
@@ -165,7 +396,8 @@
         await roomRef.child(`players/${user.uid}`).set(
           json({
             name: String(playerName).slice(0, 16),
-            chapter: 1,
+            world: 1,
+            level: 1,
             x: 0,
             y: 0,
             z: 0,
@@ -276,6 +508,9 @@
   const hudChapter = document.getElementById("hudChapter");
   const hudStats = document.getElementById("hudStats");
   const hudBeacons = document.getElementById("hudBeacons");
+  const bossHud = document.getElementById("bossHud");
+  const bossHpFill = document.getElementById("bossHpFill");
+  const bossSubtext = document.getElementById("bossSubtext");
   const missionBox = document.getElementById("missionBox");
   const missionList = document.getElementById("missionList");
   const storyBanner = document.getElementById("storyBanner");
@@ -283,6 +518,7 @@
   const touchUI = document.getElementById("touchUI");
   const joyBase = document.getElementById("joyBase");
   const joyKnob = document.getElementById("joyKnob");
+  const btnAttack = document.getElementById("btnAttack");
   const btnJump = document.getElementById("btnJump");
   const btnSprint = document.getElementById("btnSprint");
   const titleScreen = document.getElementById("titleScreen");
@@ -344,14 +580,16 @@
   const authSubmitBtn = document.getElementById("authSubmitBtn");
   const authForm = document.getElementById("authForm");
 
-  /* Account & Cloud Save State */
+  /* Account & Cloud Save State (10 Worlds x 100 Levels) */
   let currentUser = null;
   let accountData = {
     name: "GUEST",
-    chapter: 1,
+    world: 1,
+    level: 1,
     completedMissions: 0,
     totalTime: 0,
   };
+  let currentWorld = 1;
   let currentLevel = 1;
   let authMode = "login";
   let mpSession = null;
@@ -423,6 +661,7 @@
     started = false;
     titleScreen.style.display = "flex";
     hud.style.display = "none";
+    bossHud.classList.add("hidden");
     missionBox.style.display = "none";
     touchUI.style.display = "none";
     storyBanner.style.display = "none";
@@ -470,7 +709,7 @@
       roomPlayerList.innerHTML = entries
         .map(
           ([uid, p]) =>
-            `<div>${p.name || "RUNNER"} — Chapter ${p.chapter || 1}${uid === room.hostId ? " [HOST]" : ""}</div>`
+            `<div>${p.name || "RUNNER"} — World ${p.world || 1}, Level ${p.level || 1}${uid === room.hostId ? " [HOST]" : ""}</div>`
         )
         .join("");
     } else {
@@ -534,7 +773,7 @@
       accountProfilePanel.classList.remove("hidden");
       accountGuestPanel.classList.add("hidden");
       profName.textContent = accountData.name;
-      profChapter.textContent = `${accountData.chapter} / 100`;
+      profChapter.textContent = `World ${accountData.world} / 10 — Level ${accountData.level} / 100`;
       profTrials.textContent = accountData.completedMissions;
       profTime.textContent = `${Number(accountData.totalTime).toFixed(1)}s`;
     } else {
@@ -557,14 +796,16 @@
 
   function refreshAccountUI() {
     refreshMultiplayerUI(mpSession ? mpSession.roomData : null);
+    const hasProgress = currentWorld > 1 || currentLevel > 1;
     if (isAccountSignedIn()) {
-      accountStatusText.textContent = `${accountData.name} (CH ${accountData.chapter})`;
+      accountStatusText.textContent = `${accountData.name} (W${accountData.world}-L${accountData.level})`;
       accountStatusText.style.color = "#00ff88";
       tabAccountBtn.textContent = `ACCOUNT (${accountData.name})`;
       signOutBtn.classList.remove("hidden");
-      playBtn.textContent =
-        currentLevel > 1 ? `CONTINUE (CHAPTER ${currentLevel})` : "PLAY (CHAPTER 1)";
-      if (currentLevel > 1) {
+      playBtn.textContent = hasProgress
+        ? `CONTINUE (WORLD ${currentWorld} - LVL ${currentLevel})`
+        : "PLAY (WORLD 1 - LVL 1)";
+      if (hasProgress) {
         resetBtn.classList.remove("hidden");
       } else {
         resetBtn.classList.add("hidden");
@@ -588,7 +829,8 @@
         const d = snap.val();
         accountData = {
           name: d.name || user.displayName || "RUNNER",
-          chapter: Math.min(100, Math.max(1, d.chapter || 1)),
+          world: Math.min(10, Math.max(1, d.world || 1)),
+          level: Math.min(100, Math.max(1, d.level || d.chapter || 1)),
           completedMissions: d.completedMissions || 0,
           totalTime: d.totalTime || 0,
         };
@@ -600,7 +842,8 @@
             .slice(0, 16) || "RUNNER";
         accountData = {
           name: fallbackName,
-          chapter: 1,
+          world: 1,
+          level: 1,
           completedMissions: 0,
           totalTime: 0,
         };
@@ -609,7 +852,8 @@
           updatedAt: firebase.database.ServerValue.TIMESTAMP,
         });
       }
-      currentLevel = accountData.chapter;
+      currentWorld = accountData.world;
+      currentLevel = accountData.level;
       refreshAccountUI();
       refreshAccountModalView();
     } catch (err) {
@@ -623,12 +867,14 @@
     if (!isAccountSignedIn() || !rtdb) return;
 
     const cleanTime = Number(accountData.totalTime.toFixed(1));
-    const rankScore = accountData.chapter * 10000 + accountData.completedMissions;
+    const overallStage = (accountData.world - 1) * 100 + accountData.level;
+    const rankScore = overallStage * 10000 + accountData.completedMissions;
 
     try {
       await rtdb.ref(`users/${currentUser.uid}`).set({
         name: accountData.name,
-        chapter: accountData.chapter,
+        world: accountData.world,
+        level: accountData.level,
         completedMissions: accountData.completedMissions,
         totalTime: cleanTime,
         updatedAt: firebase.database.ServerValue.TIMESTAMP,
@@ -636,7 +882,8 @@
 
       await rtdb.ref(`leaderboard/${currentUser.uid}`).set({
         name: accountData.name,
-        chapter: accountData.chapter,
+        world: accountData.world,
+        level: accountData.level,
         trials: accountData.completedMissions,
         totalTime: cleanTime,
         score: rankScore,
@@ -681,7 +928,8 @@
         await cred.user.updateProfile({ displayName: cleanName });
         accountData = {
           name: cleanName,
-          chapter: 1,
+          world: 1,
+          level: 1,
           completedMissions: 0,
           totalTime: 0,
         };
@@ -705,7 +953,8 @@
     if (mpSession) await mpSession.leaveRoom();
     await auth.signOut();
     currentUser = null;
-    accountData = { name: "GUEST", chapter: 1, completedMissions: 0, totalTime: 0 };
+    accountData = { name: "GUEST", world: 1, level: 1, completedMissions: 0, totalTime: 0 };
+    currentWorld = 1;
     currentLevel = 1;
     closeAllOnlineTabs();
     refreshAccountUI();
@@ -720,10 +969,11 @@
       currentUser = user;
       if (user) {
         await loadAccountCloudSave(user);
-        if (started) buildLevel(currentLevel);
+        if (started) buildStage(currentWorld, currentLevel);
       } else {
         if (mpSession) await mpSession.leaveRoom();
-        accountData = { name: "GUEST", chapter: 1, completedMissions: 0, totalTime: 0 };
+        accountData = { name: "GUEST", world: 1, level: 1, completedMissions: 0, totalTime: 0 };
+        currentWorld = 1;
         currentLevel = 1;
         refreshAccountUI();
       }
@@ -746,7 +996,7 @@
       const snapshot = await rtdb.ref("leaderboard").orderByChild("score").limitToLast(15).get();
 
       if (!snapshot.exists()) {
-        lbStatus.textContent = "No records yet. Complete Chapter 1 to claim Rank #1.";
+        lbStatus.textContent = "No records yet. Complete World 1 Level 1 to claim Rank #1.";
         return;
       }
 
@@ -756,13 +1006,13 @@
       });
       entries.reverse();
 
-      lbStatus.textContent = "Ranked by Highest Chapter & Trials Completed";
+      lbStatus.textContent = "Ranked by World, Level & Trials Completed";
       entries.forEach((d, idx) => {
         const li = document.createElement("li");
         if (d.uid === currentUser.uid) li.className = "self";
         li.innerHTML = `
           <span><span class="lb-rank">#${idx + 1}</span>${d.name || "RUNNER"}</span>
-          <span class="lb-meta">CH ${d.chapter || 1} | ${d.trials || 0} TRIALS</span>
+          <span class="lb-meta">W${d.world || 1}-L${d.level || 1} | ${d.trials || 0} TRIALS</span>
         `;
         lbList.appendChild(li);
       });
@@ -796,10 +1046,10 @@
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  /* Scene & Sky */
+  /* Scene & Dynamic World Lighting */
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x140824);
-  scene.fog = new THREE.FogExp2(0x140824, 0.0042);
+  scene.background = new THREE.Color(0x1a081d);
+  scene.fog = new THREE.FogExp2(0x1a081d, 0.0042);
 
   const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
 
@@ -818,11 +1068,9 @@
   sunLight.shadow.camera.bottom = -d;
   scene.add(sunLight);
 
-  /* Sun & Stars */
-  const sunMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(25, 24, 24),
-    new THREE.MeshBasicMaterial({ color: 0xff5500, fog: false })
-  );
+  /* Celestial Sun/Planet & Stars */
+  const sunMat = new THREE.MeshBasicMaterial({ color: 0xff5500, fog: false });
+  const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(25, 24, 24), sunMat);
   sunMesh.position.set(160, 110, -280);
   scene.add(sunMesh);
 
@@ -834,46 +1082,59 @@
   starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starVerts, 3));
   scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.8 })));
 
-  /* Lava Ocean */
-  const lava = new THREE.Mesh(
-    new THREE.PlaneGeometry(1600, 1600),
-    new THREE.MeshBasicMaterial({ color: 0xff2244 })
-  );
+  /* Dynamic World Hazard Sea & Grid */
+  const seaMat = new THREE.MeshBasicMaterial({ color: 0xff2244 });
+  const lava = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), seaMat);
   lava.rotation.x = -Math.PI / 2;
   lava.position.y = -25;
   scene.add(lava);
 
-  const grid = new THREE.GridHelper(1600, 100, 0xffaa00, 0x880022);
+  let grid = new THREE.GridHelper(1600, 100, 0xffaa00, 0x880022);
   grid.position.y = -24.9;
   scene.add(grid);
 
-  /* Floating Callsign Sprite for Multiplayer Runners */
-  function createNameTagSprite(labelText) {
+  function applyWorldEnvironment(worldCfg) {
+    scene.background = new THREE.Color(worldCfg.sky);
+    scene.fog = new THREE.FogExp2(worldCfg.sky, worldCfg.fogDensity);
+    hemiLight.color.setHex(worldCfg.hemiTop);
+    hemiLight.groundColor.setHex(worldCfg.hemiBottom);
+    sunLight.color.setHex(worldCfg.sunColor);
+    sunMat.color.setHex(worldCfg.sunOrb);
+    seaMat.color.setHex(worldCfg.seaColor);
+
+    scene.remove(grid);
+    grid = new THREE.GridHelper(1600, 100, worldCfg.gridMain, worldCfg.gridSub);
+    grid.position.y = -24.9;
+    scene.add(grid);
+  }
+
+  /* Floating Callsign Sprite for Multiplayer Runners & Boss */
+  function createNameTagSprite(labelText, borderColor = "#00ff88") {
     const tagCanvas = document.createElement("canvas");
-    tagCanvas.width = 256;
+    tagCanvas.width = 320;
     tagCanvas.height = 64;
     const ctx = tagCanvas.getContext("2d");
-    ctx.fillStyle = "rgba(9, 4, 20, 0.78)";
-    ctx.fillRect(16, 12, 224, 40);
-    ctx.strokeStyle = "#00ff88";
+    ctx.fillStyle = "rgba(9, 4, 20, 0.82)";
+    ctx.fillRect(12, 12, 296, 40);
+    ctx.strokeStyle = borderColor;
     ctx.lineWidth = 3;
-    ctx.strokeRect(16, 12, 224, 40);
-    ctx.fillStyle = "#00ff88";
-    ctx.font = "bold 22px Courier New, monospace";
+    ctx.strokeRect(12, 12, 296, 40);
+    ctx.fillStyle = borderColor;
+    ctx.font = "bold 20px Courier New, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(labelText, 128, 33);
+    ctx.fillText(labelText, 160, 33);
 
     const tex = new THREE.CanvasTexture(tagCanvas);
     const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
     const sprite = new THREE.Sprite(mat);
-    sprite.scale.set(3.2, 0.8, 1);
+    sprite.scale.set(3.8, 0.8, 1);
     sprite.position.y = 2.85;
     return sprite;
   }
 
   /* 3D Stickman Builder */
-  function createStickman(colorHex, labelName = "") {
+  function createStickman(colorHex, labelName = "", borderColor = "#00ff88") {
     const group = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({
       color: colorHex,
@@ -910,7 +1171,7 @@
     const rightLeg = makeLimb(0.15, 0.95, 0.95);
 
     if (labelName) {
-      group.add(createNameTagSprite(labelName));
+      group.add(createNameTagSprite(labelName, borderColor));
     }
 
     return { group, leftArm, rightArm, leftLeg, rightLeg };
@@ -939,7 +1200,40 @@
   const playerRig = createStickman(0x00ff66);
   scene.add(playerRig.group);
 
-  /* Render Room Peers in 3D Scene */
+  /* Chosen One Sword Builder */
+  function createChosenSword() {
+    const swordGroup = new THREE.Group();
+
+    const hilt = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.06, 0.06, 0.45, 8),
+      new THREE.MeshStandardMaterial({ color: 0xffd60a, metalness: 0.8, roughness: 0.2 })
+    );
+    swordGroup.add(hilt);
+
+    const guard = new THREE.Mesh(
+      new THREE.BoxGeometry(0.55, 0.1, 0.14),
+      new THREE.MeshStandardMaterial({ color: 0xffbe0b, metalness: 0.8, roughness: 0.2 })
+    );
+    guard.position.y = 0.22;
+    swordGroup.add(guard);
+
+    const blade = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 1.95, 0.04),
+      new THREE.MeshBasicMaterial({ color: 0x00ffff })
+    );
+    blade.position.y = 1.22;
+    swordGroup.add(blade);
+
+    return swordGroup;
+  }
+
+  const playerSword = createChosenSword();
+  playerSword.position.set(0, -0.68, 0.25);
+  playerSword.rotation.x = Math.PI / 2.4;
+  playerSword.visible = false;
+  playerRig.rightArm.add(playerSword);
+
+  /* Render Room Peers in 3D Scene (Filtered by Same World & Level) */
   const multiplayerGroup = new THREE.Group();
   scene.add(multiplayerGroup);
 
@@ -966,7 +1260,8 @@
             targetRotY: val.rotY || 0,
             airborne: Boolean(val.airborne),
             moving: Boolean(val.moving),
-            chapter: val.chapter || 1,
+            world: val.world || 1,
+            level: val.level || 1,
             phase: 0,
           };
           remotePlayers.set(uid, rp);
@@ -977,9 +1272,10 @@
           rp.targetRotY = val.rotY ?? rp.targetRotY;
           rp.airborne = Boolean(val.airborne);
           rp.moving = Boolean(val.moving);
-          rp.chapter = val.chapter || 1;
+          rp.world = val.world || 1;
+          rp.level = val.level || 1;
         }
-        rp.rig.group.visible = rp.chapter === currentLevel;
+        rp.rig.group.visible = rp.world === currentWorld && rp.level === currentLevel;
       }
     }
 
@@ -998,7 +1294,8 @@
 
     mpSession.syncPlayerState({
       name: accountData.name,
-      chapter: currentLevel,
+      world: currentWorld,
+      level: currentLevel,
       x: Number(player.x.toFixed(2)),
       y: Number((player.y - player.height).toFixed(2)),
       z: Number(player.z.toFixed(2)),
@@ -1025,71 +1322,6 @@
     if (mpSession && mpSession.playerRef) mpSession.playerRef.remove();
   });
 
-  /* Story Chapters across 100 Levels */
-  const STORY_ARCS = [
-    {
-      maxLvl: 20,
-      act: "ACT I: THE ASHEN FOUNDRY",
-      sky: 0x1a081d,
-      lines: [
-        "Crimson sentinels patrol the lower foundry bridges. Leap past them or stomp from above.",
-        "Every beacon you light restores power to the outer bridge network.",
-        "Long ago, runners crossed these catwalks to carry sparks to the upper spire.",
-        "The lower struts are fracturing. Trust your momentum and watch the gaps.",
-      ],
-    },
-    {
-      maxLvl: 40,
-      act: "ACT II: DRIFTING RELAYS",
-      sky: 0x10132e,
-      lines: [
-        "You have climbed above the smoke into the shifting kinetic relays.",
-        "The violet platforms follow ancient clockwork orbits. Time your leaps.",
-        "Golden launch pads channel thermal updrafts from the plasma core below.",
-        "Red guardians guard the relay junctions. Stay airborne to evade their reach.",
-      ],
-    },
-    {
-      maxLvl: 60,
-      act: "ACT III: THE GLASS VIADUCT",
-      sky: 0x0b1f2e,
-      lines: [
-        "High above the crimson haze, the walkways narrow and red sentries stand watch.",
-        "Few runners ever reached the Viaduct; hesitation here means a long fall.",
-        "The horizon bends around the central tower. Keep your eyes on the next beacon.",
-        "Each checkpoint anchors your signal against the pull of the abyss.",
-      ],
-    },
-    {
-      maxLvl: 80,
-      act: "ACT IV: CHRONO CITADEL",
-      sky: 0x1c0b36,
-      lines: [
-        "You have entered the Citadel where gravity and kinetic bridges intertwine.",
-        "The architecture shifts continuously to test the agility of the final runner.",
-        "Only twenty sectors separate you from the Sovereign Octahedron.",
-        "Hold steady. Every jump brings light back to a dormant sky.",
-      ],
-    },
-    {
-      maxLvl: 100,
-      act: "ACT V: THE SOVEREIGN SUMMIT",
-      sky: 0x240b2c,
-      lines: [
-        "The starfield opens wide above the highest monoliths of Hyperform.",
-        "This is the final ascent. No margin remains for missteps.",
-        "The Golden Octahedron pulses just beyond the last kinetic bridges.",
-        "One final run will rekindle the beacon and complete the legend.",
-      ],
-    },
-  ];
-
-  function getStoryForLevel(lvl) {
-    const arc = STORY_ARCS.find((a) => lvl <= a.maxLvl) || STORY_ARCS[STORY_ARCS.length - 1];
-    const line = arc.lines[(lvl - 1) % arc.lines.length];
-    return { act: arc.act, sky: arc.sky, line };
-  }
-
   /* Seeded PRNG */
   function mulberry32(seed) {
     return function () {
@@ -1100,7 +1332,7 @@
     };
   }
 
-  /* Level Objects & Builder */
+  /* Level Objects, Throne & Final Boss State */
   const levelGroup = new THREE.Group();
   scene.add(levelGroup);
 
@@ -1108,6 +1340,12 @@
   let checkpoints = [];
   let enemies = [];
   let goalOrb = null;
+  let hasChosenSword = false;
+  let swordSwingTimer = 0;
+  let thronePedestal = null;
+  let throneSwordMesh = null;
+  let finalBoss = null;
+  let bossShockwaves = [];
   const spawnPoint = { x: 0, y: 3.2, z: 0 };
 
   function spawnEnemyOnPlatform(plat, speed, rangeFrac = 0.36) {
@@ -1128,13 +1366,13 @@
     });
   }
 
-  function addPlatform(x, y, z, w, h, d, type = "normal", moveAxis = null, moveRange = 0, moveSpeed = 0) {
+  function addPlatform(x, y, z, w, h, d, type = "normal", worldCfg = WORLDS[0], moveAxis = null, moveRange = 0, moveSpeed = 0) {
     const colors = {
-      normal: 0x2b2d42,
+      normal: worldCfg.platNormal,
       start: 0x00ff88,
       checkpoint: 0x00d4ff,
       bounce: 0xffbe0b,
-      moving: 0x9b5de5,
+      moving: worldCfg.platMoving,
       goal: 0xff006e,
     };
 
@@ -1150,7 +1388,7 @@
     mesh.receiveShadow = true;
 
     const edges = new THREE.EdgesGeometry(mesh.geometry);
-    const lineColor = type === "normal" ? 0x00ff88 : 0xffffff;
+    const lineColor = type === "normal" ? worldCfg.platEdge : 0xffffff;
     const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: lineColor }));
     mesh.add(line);
 
@@ -1205,8 +1443,31 @@
     elapsed: 0,
   };
 
-  function generateMissions(lvl, totalPlatforms) {
+  function generateMissions(totalPlatforms, isBossStage = false) {
     const targetTime = Math.max(14, Math.round(totalPlatforms * 1.55));
+    if (isBossStage) {
+      return [
+        {
+          id: "chosen",
+          label: "Chosen One: Claim the Throne Sword",
+          check: () => hasChosenSword,
+          progress: () => (hasChosenSword ? "CLAIMED" : "LOCKED"),
+        },
+        {
+          id: "flawless",
+          label: "Unbroken Stride: 0 falls or hits",
+          check: () => levelStats.deaths === 0,
+          progress: () => `${levelStats.deaths} resets`,
+        },
+        {
+          id: "titan",
+          label: "Titan Slayer: Defeat Sovereign Hyper-Titan",
+          check: () => Boolean(finalBoss && finalBoss.defeated),
+          progress: () => (finalBoss && finalBoss.defeated ? "SLAIN" : "ACTIVE"),
+        },
+      ];
+    }
+
     return [
       {
         id: "speed",
@@ -1230,10 +1491,11 @@
   }
 
   let storyTimeout = null;
-  function updateStoryBanner(lvl, story) {
+  function updateStoryBanner(worldCfg, lvl) {
+    const line = worldCfg.lines[(lvl - 1) % worldCfg.lines.length];
     storyBanner.style.display = "block";
     storyBanner.style.opacity = "1";
-    storyBanner.innerHTML = `<div class="story-header">CHAPTER ${lvl} // ${story.act}</div>"${story.line}"`;
+    storyBanner.innerHTML = `<div class="story-header">${worldCfg.name} // LEVEL ${lvl} OF 100</div>"${line}"`;
     clearTimeout(storyTimeout);
     storyTimeout = setTimeout(() => {
       storyBanner.style.opacity = "0.25";
@@ -1245,11 +1507,11 @@
     toast.style.color = color;
     toast.style.textShadow = `0 0 12px ${color}`;
     toast.style.opacity = "1";
-    setTimeout(() => (toast.style.opacity = "0"), 1900);
+    setTimeout(() => (toast.style.opacity = "0"), 2100);
   }
 
-  /* Build Any of the 100 Story Levels */
-  function buildLevel(lvl) {
+  /* Build Any of the 1,000 Stages (10 Worlds x 100 Levels) */
+  function buildStage(worldNum, lvl) {
     while (levelGroup.children.length > 0) {
       levelGroup.remove(levelGroup.children[0]);
     }
@@ -1258,19 +1520,32 @@
     enemies = [];
     goalOrb = null;
 
-    const story = getStoryForLevel(lvl);
-    scene.background = new THREE.Color(story.sky);
-    scene.fog = new THREE.FogExp2(story.sky, 0.0042);
+    hasChosenSword = false;
+    swordSwingTimer = 0;
+    playerSword.visible = false;
+    thronePedestal = null;
+    throneSwordMesh = null;
+    finalBoss = null;
+    bossShockwaves = [];
+    bossHud.classList.add("hidden");
+    if (btnAttack) btnAttack.classList.add("hidden");
 
-    const rand = mulberry32(lvl * 7919);
-    const stepCount = Math.min(34, 10 + Math.floor(lvl * 0.24));
-    const difficulty = Math.min(1, (lvl - 1) / 99);
+    const worldCfg = getWorldConfig(worldNum);
+    applyWorldEnvironment(worldCfg);
+
+    const uniqueStageIndex = (worldNum - 1) * 100 + lvl;
+    const rand = mulberry32(uniqueStageIndex * 7919);
+
+    const levelDifficulty = Math.min(1, (lvl - 1) / 99);
+    const worldBoost = (worldNum - 1) * 0.03;
+    const difficulty = Math.min(1, levelDifficulty * 0.85 + worldBoost);
+    const stepCount = Math.min(36, 10 + Math.floor(lvl * 0.24) + Math.floor(worldNum * 0.4));
 
     let cx = 0;
     let cy = 0;
     let cz = 0;
 
-    addPlatform(0, 0, 0, 15, 2, 15, "start");
+    addPlatform(0, 0, 0, 15, 2, 15, "start", worldCfg);
     spawnPoint.x = 0;
     spawnPoint.y = 3.2;
     spawnPoint.z = 0;
@@ -1286,29 +1561,29 @@
       cy = Math.max(-8, cy + deltaY);
 
       if (isCheckpoint) {
-        addPlatform(cx, cy, cz, 12, 2, 12, "checkpoint");
+        addPlatform(cx, cy, cz, 12, 2, 12, "checkpoint", worldCfg);
         continue;
       }
 
       const size = Math.max(4.4, 8.2 - difficulty * 3.2 - rand() * 1.1);
       const roll = rand();
 
-      if (lvl >= 3 && roll < 0.22 + difficulty * 0.14) {
+      if ((worldNum > 1 || lvl >= 3) && roll < 0.22 + difficulty * 0.14) {
         const axis = rand() > 0.4 ? "x" : "y";
         const range = axis === "x" ? 6 + rand() * 6 : 3 + rand() * 3;
         const speed = 0.022 + difficulty * 0.016;
-        addPlatform(cx, cy, cz, size + 1.0, 1.5, size + 1.0, "moving", axis, range, speed);
-      } else if (lvl >= 2 && roll < 0.36 + difficulty * 0.1) {
-        addPlatform(cx, cy, cz, size + 1.4, 1.5, size + 1.4, "bounce");
+        addPlatform(cx, cy, cz, size + 1.0, 1.5, size + 1.0, "moving", worldCfg, axis, range, speed);
+      } else if ((worldNum > 1 || lvl >= 2) && roll < 0.36 + difficulty * 0.1) {
+        addPlatform(cx, cy, cz, size + 1.4, 1.5, size + 1.4, "bounce", worldCfg);
         cz -= 16 + rand() * 6;
         cy += 11 + rand() * 4;
-        const landPlat = addPlatform(cx, cy, cz, size + 1.8, 1.5, size + 1.8, "normal");
+        const landPlat = addPlatform(cx, cy, cz, size + 1.8, 1.5, size + 1.8, "normal", worldCfg);
         if (rand() < 0.55) {
           spawnEnemyOnPlatform(landPlat, 0.045 + difficulty * 0.045);
         }
         i++;
       } else {
-        const plat = addPlatform(cx, cy, cz, size, 1.5, size, "normal");
+        const plat = addPlatform(cx, cy, cz, size, 1.5, size, "normal", worldCfg);
         if (i >= 2 && rand() < 0.34 + difficulty * 0.22) {
           spawnEnemyOnPlatform(plat, 0.04 + difficulty * 0.05);
         }
@@ -1317,7 +1592,67 @@
 
     cz -= 16;
     cy += 2;
-    addPlatform(cx, cy, cz, 16, 2, 16, "goal");
+
+    const isFinalBossStage = worldNum === 10 && lvl === 100;
+
+    if (isFinalBossStage) {
+      // Celestial Throne & Final Boss Arena
+      const arenaZ = cz - 18;
+      addPlatform(cx, cy, arenaZ, 44, 2.5, 44, "normal", worldCfg);
+
+      const throneGroup = new THREE.Group();
+      throneGroup.position.set(cx, cy + 1.25, arenaZ - 16);
+
+      const throneSeat = new THREE.Mesh(
+        new THREE.BoxGeometry(4.5, 2.2, 3.2),
+        new THREE.MeshStandardMaterial({ color: 0xffbe0b, metalness: 0.7, roughness: 0.25 })
+      );
+      throneSeat.position.y = 1.1;
+      throneGroup.add(throneSeat);
+
+      const throneBack = new THREE.Mesh(
+        new THREE.BoxGeometry(4.8, 7.5, 0.8),
+        new THREE.MeshStandardMaterial({ color: 0xffd60a, metalness: 0.8, roughness: 0.2 })
+      );
+      throneBack.position.set(0, 3.75, -1.2);
+      throneGroup.add(throneBack);
+      levelGroup.add(throneGroup);
+
+      thronePedestal = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.4, 1.8, 1.5, 16),
+        new THREE.MeshStandardMaterial({ color: 0x00ffff, emissive: 0x0088aa, emissiveIntensity: 0.4 })
+      );
+      thronePedestal.position.set(cx, cy + 2.0, arenaZ - 9);
+      levelGroup.add(thronePedestal);
+
+      throneSwordMesh = createChosenSword();
+      throneSwordMesh.position.set(cx, cy + 3.6, arenaZ - 9);
+      throneSwordMesh.rotation.z = Math.PI;
+      levelGroup.add(throneSwordMesh);
+
+      const bossRig = createStickman(0xff0a37, "SOVEREIGN HYPER-TITAN", "#ffd60a");
+      bossRig.group.scale.set(2.8, 2.8, 2.8);
+      bossRig.group.position.set(cx, cy + 1.25, arenaZ + 6);
+      levelGroup.add(bossRig.group);
+
+      finalBoss = {
+        rig: bossRig,
+        arenaX: cx,
+        arenaY: cy + 1.25,
+        arenaZ: arenaZ,
+        hp: 100,
+        maxHp: 100,
+        phase: 0,
+        attackCooldown: 120,
+        defeated: false,
+      };
+
+      bossHud.classList.remove("hidden");
+      bossHpFill.style.width = "100%";
+      bossSubtext.textContent = "APPROACH THE THRONE TO CLAIM THE SWORD OF THE CHOSEN ONE!";
+    } else {
+      addPlatform(cx, cy, cz, 16, 2, 16, "goal", worldCfg);
+    }
 
     player.x = spawnPoint.x;
     player.y = spawnPoint.y;
@@ -1329,13 +1664,13 @@
     pitch = -0.18;
     won = false;
     levelStats = { deaths: 0, doubleJumps: 0, stomps: 0, elapsed: 0 };
-    missions = generateMissions(lvl, stepCount);
+    missions = generateMissions(stepCount, isFinalBossStage);
 
     if (mpSession && mpSession.roomData) {
       syncRemotePlayersFromRoom(mpSession.roomData);
     }
 
-    updateStoryBanner(lvl, story);
+    updateStoryBanner(worldCfg, lvl);
   }
 
   /* Player Physics State */
@@ -1376,6 +1711,7 @@
     keys[e.code] = true;
     if (!started && (e.code === "Enter" || e.code === "Space")) startGame();
     if (started && e.code === "Space") handleJump();
+    if (started && e.code === "KeyF") performSwordSlash();
     if (started && e.code === "KeyR") respawn();
     if (e.code === "KeyL") openOnlineTab("lb");
     if (e.code === "KeyM") openOnlineTab("mp");
@@ -1383,12 +1719,16 @@
   window.addEventListener("keyup", (e) => (keys[e.code] = false));
 
   let isMouseDragging = false;
+  let mouseDownX = 0;
+  let mouseDownY = 0;
   let prevMouseX = 0;
   let prevMouseY = 0;
 
   canvas.addEventListener("mousedown", (e) => {
     if (!started || isTouchDevice) return;
     isMouseDragging = true;
+    mouseDownX = e.clientX;
+    mouseDownY = e.clientY;
     prevMouseX = e.clientX;
     prevMouseY = e.clientY;
   });
@@ -1405,7 +1745,14 @@
     pitch = Math.max(-1.1, Math.min(0.65, pitch));
   });
 
-  window.addEventListener("mouseup", () => {
+  window.addEventListener("mouseup", (e) => {
+    if (isMouseDragging && e.button === 0) {
+      const dragDist = Math.hypot(e.clientX - mouseDownX, e.clientY - mouseDownY);
+      // Clean click (not a camera drag) triggers sword slash when equipped
+      if (dragDist < 6 && hasChosenSword) {
+        performSwordSlash();
+      }
+    }
     isMouseDragging = false;
   });
 
@@ -1421,6 +1768,47 @@
       player.jumpsLeft = 0;
       levelStats.doubleJumps++;
       playTone(380, "triangle", 0.16, 720);
+    }
+  }
+
+  function performSwordSlash() {
+    if (!hasChosenSword || swordSwingTimer > 0) return;
+    swordSwingTimer = 18;
+    playTone(640, "sawtooth", 0.16, 180);
+
+    if (finalBoss && !finalBoss.defeated) {
+      const dist = Math.hypot(
+        player.x - finalBoss.rig.group.position.x,
+        player.z - finalBoss.rig.group.position.z
+      );
+      if (dist < 7.5) {
+        finalBoss.hp = Math.max(0, finalBoss.hp - 20);
+        bossHpFill.style.width = `${(finalBoss.hp / finalBoss.maxHp) * 100}%`;
+        playTone(220, "square", 0.22, 90);
+        showToast(`DIRECT HIT! TITAN HP: ${finalBoss.hp}%`, "#ffd60a");
+
+        const pushAngle = Math.atan2(
+          player.x - finalBoss.rig.group.position.x,
+          player.z - finalBoss.rig.group.position.z
+        );
+        player.vx = Math.sin(pushAngle) * 0.45;
+        player.vz = Math.cos(pushAngle) * 0.45;
+
+        if (finalBoss.hp <= 0) {
+          finalBoss.defeated = true;
+          finalBoss.rig.group.visible = false;
+          bossHud.classList.add("hidden");
+          playTone(523, "triangle", 0.6, 1046);
+          showToast("THE SOVEREIGN HYPER-TITAN HAS FALLEN!", "#00ff88");
+
+          goalOrb = new THREE.Mesh(
+            new THREE.OctahedronGeometry(3.0, 0),
+            new THREE.MeshBasicMaterial({ color: 0xffd60a })
+          );
+          goalOrb.position.set(finalBoss.arenaX, finalBoss.arenaY + 4.0, finalBoss.arenaZ - 9);
+          levelGroup.add(goalOrb);
+        }
+      }
     }
   }
 
@@ -1513,6 +1901,12 @@
   canvas.addEventListener("touchend", endLook);
   canvas.addEventListener("touchcancel", endLook);
 
+  if (btnAttack) {
+    btnAttack.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      performSwordSlash();
+    });
+  }
   btnJump.addEventListener("touchstart", (e) => {
     e.preventDefault();
     handleJump();
@@ -1533,7 +1927,7 @@
         ? `ROOM ${mpSession.roomCode} (${Object.keys(mpSession.roomData?.players || {}).length} ONLINE)`
         : "MODE: SOLO";
 
-    hudChapter.textContent = `CHAPTER ${currentLevel} / 100 - ${accountData.name}`;
+    hudChapter.textContent = `WORLD ${currentWorld}/10 - LEVEL ${currentLevel}/100 - ${accountData.name}`;
     hudStats.textContent = `TIME: ${levelStats.elapsed.toFixed(1)}s | RESETS: ${levelStats.deaths}`;
     hudBeacons.textContent = `BEACONS: ${activeCP} / ${checkpoints.length} | ${modeLabel}`;
 
@@ -1550,7 +1944,7 @@
     if (started) return;
     started = true;
     closeAllOnlineTabs();
-    buildLevel(currentLevel);
+    buildStage(currentWorld, currentLevel);
 
     titleScreen.style.display = "none";
     tabTitleBtn.classList.remove("hidden");
@@ -1567,8 +1961,10 @@
       openOnlineTab("account");
       return;
     }
+    currentWorld = 1;
     currentLevel = 1;
-    accountData.chapter = 1;
+    accountData.world = 1;
+    accountData.level = 1;
     accountData.completedMissions = 0;
     accountData.totalTime = 0;
     await saveAccountProgressToCloud();
@@ -1731,10 +2127,10 @@
       const enemyTopY = ey + 2.3;
 
       if (horizDist < enemyHitRadius && feetY < enemyTopY + 0.35 && player.y > ey) {
-        if (player.vy < 0 && feetY >= ey + 1.15) {
+        if ((player.vy < 0 && feetY >= ey + 1.15) || swordSwingTimer > 0) {
           enemy.defeated = true;
           enemy.rig.group.visible = false;
-          player.vy = 0.56;
+          if (player.vy < 0) player.vy = 0.56;
           player.jumpsLeft = 2;
           levelStats.stomps++;
           playTone(520, "square", 0.18, 920);
@@ -1758,6 +2154,89 @@
       }
     }
 
+    // Throne Sword Pickup ("The Throne says you are the Chosen One")
+    if (throneSwordMesh && !hasChosenSword) {
+      throneSwordMesh.rotation.y += 0.03;
+      const distToThrone = Math.hypot(
+        player.x - throneSwordMesh.position.x,
+        player.z - throneSwordMesh.position.z
+      );
+      if (distToThrone < 4.5) {
+        hasChosenSword = true;
+        throneSwordMesh.visible = false;
+        playerSword.visible = true;
+        if (isTouchDevice && btnAttack) btnAttack.classList.remove("hidden");
+        playTone(440, "sine", 0.5, 880);
+        bossSubtext.textContent = "THE THRONE SAYS: YOU ARE THE CHOSEN ONE! PRESS [F] OR CLICK TO SLASH!";
+        showToast("THE THRONE SAYS: YOU ARE THE CHOSEN ONE!", "#00ffff");
+      }
+    }
+
+    // Final Boss AI & Shockwave Rings (World 10 - Level 100)
+    if (finalBoss && !finalBoss.defeated) {
+      const bg = finalBoss.rig.group;
+      const toPlayerX = player.x - bg.position.x;
+      const toPlayerZ = player.z - bg.position.z;
+      const distToPlayer = Math.hypot(toPlayerX, toPlayerZ);
+
+      bg.rotation.y = Math.atan2(toPlayerX, toPlayerZ);
+      const bossSpeed = finalBoss.hp <= 40 ? 0.13 : 0.085;
+
+      if (distToPlayer > 3.2 && distToPlayer < 45) {
+        bg.position.x += (toPlayerX / distToPlayer) * bossSpeed;
+        bg.position.z += (toPlayerZ / distToPlayer) * bossSpeed;
+        finalBoss.phase += 0.14;
+        animateStickman(finalBoss.rig, finalBoss.phase, false, true);
+      }
+
+      if (distToPlayer < 3.4 && swordSwingTimer <= 0) {
+        respawn("CRUSHED BY THE HYPER-TITAN!");
+      }
+
+      finalBoss.attackCooldown--;
+      if (finalBoss.attackCooldown <= 0) {
+        finalBoss.attackCooldown = finalBoss.hp <= 40 ? 95 : 140;
+        const ringGeo = new THREE.RingGeometry(1.5, 2.3, 32);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0xff0a37,
+          side: THREE.DoubleSide,
+        });
+        const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+        ringMesh.rotation.x = -Math.PI / 2;
+        ringMesh.position.set(bg.position.x, finalBoss.arenaY + 0.2, bg.position.z);
+        levelGroup.add(ringMesh);
+        bossShockwaves.push({
+          mesh: ringMesh,
+          x: bg.position.x,
+          z: bg.position.z,
+          radius: 2.0,
+        });
+        playTone(140, "sawtooth", 0.3, 55);
+      }
+    }
+
+    for (let i = bossShockwaves.length - 1; i >= 0; i--) {
+      const sw = bossShockwaves[i];
+      sw.radius += 0.24;
+      const scale = sw.radius / 2.0;
+      sw.mesh.scale.set(scale, scale, 1);
+
+      const playerDist = Math.hypot(player.x - sw.x, player.z - sw.z);
+      if (
+        finalBoss &&
+        !finalBoss.defeated &&
+        Math.abs(playerDist - sw.radius) < 1.1 &&
+        feetY < finalBoss.arenaY + 1.3
+      ) {
+        respawn("HIT BY TITAN SHOCKWAVE — JUMP OVER IT!");
+      }
+
+      if (sw.radius > 34) {
+        levelGroup.remove(sw.mesh);
+        bossShockwaves.splice(i, 1);
+      }
+    }
+
     if (
       !won &&
       goalOrb &&
@@ -1765,27 +2244,53 @@
     ) {
       won = true;
       const passedMissions = missions.filter((m) => m.check()).length;
-      const nextChapter = currentLevel < 100 ? currentLevel + 1 : 100;
+
+      let nextWorld = currentWorld;
+      let nextLevel = currentLevel + 1;
+      let allComplete = false;
+
+      if (nextLevel > 100) {
+        if (currentWorld < 10) {
+          nextWorld = currentWorld + 1;
+          nextLevel = 1;
+        } else {
+          nextWorld = 10;
+          nextLevel = 100;
+          allComplete = true;
+        }
+      }
 
       if (isAccountSignedIn()) {
         accountData.completedMissions += passedMissions;
         accountData.totalTime += levelStats.elapsed;
-        accountData.chapter = Math.max(accountData.chapter, nextChapter);
+
+        const savedOverall = (accountData.world - 1) * 100 + accountData.level;
+        const newOverall = (nextWorld - 1) * 100 + nextLevel;
+        if (newOverall > savedOverall) {
+          accountData.world = nextWorld;
+          accountData.level = nextLevel;
+        }
+
         saveAccountProgressToCloud();
         refreshAccountUI();
-        showToast(`CHAPTER ${currentLevel} SAVED TO CLOUD - ${passedMissions}/3 TRIALS`, "#ffbe0b");
+        showToast(`W${currentWorld}-L${currentLevel} SAVED TO CLOUD - ${passedMissions}/3 TRIALS`, "#ffbe0b");
       } else {
-        showToast(`CHAPTER ${currentLevel} COMPLETE (SIGN IN TO SAVE PROGRESS)`, "#ffbe0b");
+        showToast(`W${currentWorld}-L${currentLevel} COMPLETE (SIGN IN TO SAVE)`, "#ffbe0b");
       }
 
       playTone(440, "triangle", 0.45, 880);
 
       setTimeout(() => {
-        if (currentLevel < 100) {
-          currentLevel++;
-          buildLevel(currentLevel);
+        if (!allComplete) {
+          const advancingWorld = nextWorld > currentWorld;
+          currentWorld = nextWorld;
+          currentLevel = nextLevel;
+          buildStage(currentWorld, currentLevel);
+          if (advancingWorld) {
+            showToast(`ENTERING ${getWorldConfig(currentWorld).name}`, "#00ff88");
+          }
         } else {
-          showToast("THE SUMMIT IS RESTORED - ALL 100 CHAPTERS COMPLETE", "#00ff88");
+          showToast("ALL 10 WORLDS & 1,000 LEVELS COMPLETE!", "#00ff88");
           if (isAccountSignedIn()) openOnlineTab("lb");
         }
       }, 2200);
@@ -1805,6 +2310,11 @@
       playerRig.group.rotation.y = yaw;
     }
     animateStickman(playerRig, player.walkPhase, !player.ground, isMoving);
+
+    if (swordSwingTimer > 0) {
+      swordSwingTimer--;
+      playerRig.rightArm.rotation.x = -2.2 + (18 - swordSwingTimer) * 0.16;
+    }
 
     broadcastLocalPlayerState(now, isMoving);
 
