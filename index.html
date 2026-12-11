@@ -15,12 +15,40 @@
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- HUD -->
+  <!-- Persistent Top Online Toolbar -->
+  <header id="topToolbar">
+    <div class="toolbar-brand">
+      <span class="brand-dot"></span>
+      <span>HYPERFORM ONLINE</span>
+    </div>
+
+    <nav class="toolbar-tabs" aria-label="Online Features">
+      <button id="tabAccountBtn" class="btn btn-tab-nav" type="button">
+        ACCOUNT &amp; CLOUD SAVE
+      </button>
+      <button id="tabMpBtn" class="btn btn-tab-nav" type="button">
+        MULTIPLAYER ROOMS
+      </button>
+      <button id="tabLbBtn" class="btn btn-tab-nav" type="button">
+        LEADERBOARD
+      </button>
+      <button id="tabTitleBtn" class="btn btn-tab-nav hidden" type="button">
+        TITLE MENU
+      </button>
+    </nav>
+
+    <div class="toolbar-status">
+      <span id="accountStatusText">GUEST (OFFLINE)</span>
+      <button id="signOutBtn" class="btn btn-danger btn-sm hidden" type="button">SIGN OUT</button>
+    </div>
+  </header>
+
+  <!-- HUD (Positioned below Top Toolbar) -->
   <div id="hud">
     <div id="hudChapter">CHAPTER 1 / 100</div>
     <div id="hudStats">TIME: 0.0s | RESETS: 0</div>
     <div id="hudBeacons">BEACONS: 0 / 0 | MODE: SOLO</div>
-    <div id="hudControls">[WASD / ARROWS] Move - [SPACE] Double Jump - [R] Respawn - [L] Leaderboard - [M] Room Menu</div>
+    <div id="hudControls">[WASD / ARROWS] Move &bull; [SPACE] Double Jump &bull; [DRAG MOUSE] Look &bull; [R] Respawn</div>
   </div>
 
   <!-- Trials Panel -->
@@ -29,18 +57,20 @@
     <div id="missionList"></div>
   </div>
 
-  <!-- Live Leaderboard Panel -->
-  <div id="leaderboardBox">
-    <div class="lb-header">
-      <span>TOP RUNNERS</span>
-      <button id="closeLbBtn" class="btn btn-icon" type="button">X</button>
+  <!-- Live Leaderboard Tab Modal -->
+  <div id="leaderboardBox" class="online-modal">
+    <div class="auth-card lb-card">
+      <div class="auth-header">
+        <span>GLOBAL LEADERBOARD</span>
+        <button id="closeLbBtn" class="btn btn-icon" type="button">X</button>
+      </div>
+      <div id="lbStatus">Sign in to access online rankings.</div>
+      <ol id="lbList"></ol>
     </div>
-    <div id="lbStatus">Sign in to access online rankings.</div>
-    <ol id="lbList"></ol>
   </div>
 
-  <!-- Multiplayer Room Modal -->
-  <div id="mpModal">
+  <!-- Multiplayer Room Tab Modal -->
+  <div id="mpModal" class="online-modal">
     <div class="auth-card mp-card">
       <div class="auth-header">
         <span>MULTIPLAYER ROOMS (OPTIONAL)</span>
@@ -95,36 +125,54 @@
     </div>
   </div>
 
-  <!-- Account Modal -->
-  <div id="authModal">
+  <!-- Account & Cloud Save Tab Modal -->
+  <div id="authModal" class="online-modal">
     <div class="auth-card">
       <div class="auth-header">
-        <span id="authTitle">RUNNER ACCOUNT</span>
+        <span id="authTitle">ACCOUNT &amp; CLOUD SAVE</span>
         <button id="closeAuthBtn" class="btn btn-icon" type="button">X</button>
       </div>
-      <p class="auth-note">
-        Sign in to sync cloud progress, post to the global leaderboard, and optionally join multiplayer rooms.
-      </p>
-      <div id="authTabs">
-        <button id="tabLogin" class="btn btn-tab active" type="button">SIGN IN</button>
-        <button id="tabRegister" class="btn btn-tab" type="button">CREATE ACCOUNT</button>
+
+      <!-- Signed-In Cloud Profile View -->
+      <div id="accountProfilePanel" class="hidden">
+        <div class="profile-summary">
+          <div>RUNNER: <strong id="profName">RUNNER</strong></div>
+          <div>HIGHEST CHAPTER: <strong id="profChapter">1 / 100</strong></div>
+          <div>TRIALS COMPLETED: <strong id="profTrials">0</strong></div>
+          <div>TOTAL RUN TIME: <strong id="profTime">0.0s</strong></div>
+        </div>
+        <div class="mp-btn-row">
+          <button id="syncCloudBtn" class="btn btn-cyan" type="button">SYNC NOW</button>
+          <button id="modalSignOutBtn" class="btn btn-danger" type="button">SIGN OUT</button>
+        </div>
       </div>
-      <form id="authForm">
-        <div id="callsignFieldWrap" class="field-group hidden">
-          <label for="authCallsign">RUNNER CALLSIGN</label>
-          <input id="authCallsign" type="text" maxlength="16" placeholder="GREENRUNNER" />
+
+      <!-- Guest Sign-In / Register View -->
+      <div id="accountGuestPanel">
+        <p class="auth-note">
+          Sign in to sync cloud progress across sessions, post to the global leaderboard, and join multiplayer rooms.
+        </p>
+        <div id="authTabs">
+          <button id="tabLogin" class="btn btn-tab active" type="button">SIGN IN</button>
+          <button id="tabRegister" class="btn btn-tab" type="button">CREATE ACCOUNT</button>
         </div>
-        <div class="field-group">
-          <label for="authEmail">EMAIL</label>
-          <input id="authEmail" type="email" required placeholder="runner@hyperform.io" />
-        </div>
-        <div class="field-group">
-          <label for="authPassword">PASSWORD</label>
-          <input id="authPassword" type="password" minlength="6" required placeholder="MIN 6 CHARACTERS" />
-        </div>
-        <div id="authError"></div>
-        <button id="authSubmitBtn" class="btn btn-primary full-w" type="submit">SIGN IN</button>
-      </form>
+        <form id="authForm">
+          <div id="callsignFieldWrap" class="field-group hidden">
+            <label for="authCallsign">RUNNER CALLSIGN</label>
+            <input id="authCallsign" type="text" maxlength="16" placeholder="GREENRUNNER" />
+          </div>
+          <div class="field-group">
+            <label for="authEmail">EMAIL</label>
+            <input id="authEmail" type="email" required placeholder="runner@hyperform.io" />
+          </div>
+          <div class="field-group">
+            <label for="authPassword">PASSWORD</label>
+            <input id="authPassword" type="password" minlength="6" required placeholder="MIN 6 CHARACTERS" />
+          </div>
+          <div id="authError"></div>
+          <button id="authSubmitBtn" class="btn btn-primary full-w" type="submit">SIGN IN</button>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -143,7 +191,7 @@
     <div id="btnSprint" class="touch-btn">SPRINT</div>
   </div>
 
-  <!-- Title Screen with <img> Background & Upgraded Neon Buttons -->
+  <!-- Title Screen with <img> Background -->
   <div id="titleScreen">
     <img
       id="titleBgImg"
@@ -151,18 +199,8 @@
       alt="Parkour Master: Hyperform"
     />
 
-    <div id="accountBar">
-      <span id="accountStatusText">STATUS: GUEST (CLOUD SAVE &amp; LEADERBOARD LOCKED)</span>
-      <div class="account-btns">
-        <button id="openAuthBtn" class="btn btn-cyan btn-sm" type="button">SIGN IN / REGISTER</button>
-        <button id="signOutBtn" class="btn btn-danger btn-sm hidden" type="button">SIGN OUT</button>
-      </div>
-    </div>
-
     <div class="title-actions">
       <button id="playBtn" class="btn btn-primary btn-lg" type="button">PLAY SOLO (OFFLINE)</button>
-      <button id="openMpBtn" class="btn btn-purple btn-lg" type="button">MULTIPLAYER ROOM: OFF</button>
-      <button id="openLbTitleBtn" class="btn btn-gold btn-lg" type="button">LEADERBOARD</button>
       <button id="resetBtn" class="btn btn-danger btn-lg hidden" type="button">RESTART CH 1</button>
     </div>
   </div>
