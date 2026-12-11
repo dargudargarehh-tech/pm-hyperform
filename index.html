@@ -6,10 +6,9 @@
   <title>Parkour Master: Hyperform</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <!-- Firebase Compat SDKs (App, Auth, Firestore, Realtime Database) -->
+  <!-- Firebase Compat SDKs (App, Auth, Realtime Database Only) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js" defer></script>
   <script src="game.js" defer></script>
 </head>
@@ -40,7 +39,7 @@
     <ol id="lbList"></ol>
   </div>
 
-  <!-- Account Modal (Required for Cloud Save, Multiplayer & Leaderboard) -->
+  <!-- Account Modal -->
   <div id="authModal">
     <div class="auth-card">
       <div class="auth-header">
