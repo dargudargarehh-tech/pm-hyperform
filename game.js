@@ -102,14 +102,6 @@
       } catch (_) {}
     }
 
-    getSavedRoomCode() {
-      try {
-        return this.storage ? this.storage.getItem(this.storageKey) : null;
-      } catch (_) {
-        return null;
-      }
-    }
-
     async createRoom(inputSettings = {}, playerName = "RUNNER") {
       try {
         const user = this._requireUser();
@@ -193,7 +185,7 @@
 
     async quickJoin(playerName = "RUNNER") {
       try {
-        const user = this._requireUser();
+        this._requireUser();
         const snap = await this.db
           .ref(this.collection)
           .orderByChild("settings/isPublic")
@@ -286,11 +278,6 @@
   const hudBeacons = document.getElementById("hudBeacons");
   const missionBox = document.getElementById("missionBox");
   const missionList = document.getElementById("missionList");
-  const leaderboardBox = document.getElementById("leaderboardBox");
-  const lbStatus = document.getElementById("lbStatus");
-  const lbList = document.getElementById("lbList");
-  const closeLbBtn = document.getElementById("closeLbBtn");
-  const openLbTitleBtn = document.getElementById("openLbTitleBtn");
   const storyBanner = document.getElementById("storyBanner");
   const toast = document.getElementById("toast");
   const touchUI = document.getElementById("touchUI");
@@ -300,8 +287,21 @@
   const btnSprint = document.getElementById("btnSprint");
   const titleScreen = document.getElementById("titleScreen");
   const playBtn = document.getElementById("playBtn");
-  const openMpBtn = document.getElementById("openMpBtn");
   const resetBtn = document.getElementById("resetBtn");
+
+  /* Top Toolbar Tab Buttons */
+  const tabAccountBtn = document.getElementById("tabAccountBtn");
+  const tabMpBtn = document.getElementById("tabMpBtn");
+  const tabLbBtn = document.getElementById("tabLbBtn");
+  const tabTitleBtn = document.getElementById("tabTitleBtn");
+  const accountStatusText = document.getElementById("accountStatusText");
+  const signOutBtn = document.getElementById("signOutBtn");
+
+  /* Leaderboard Modal References */
+  const leaderboardBox = document.getElementById("leaderboardBox");
+  const lbStatus = document.getElementById("lbStatus");
+  const lbList = document.getElementById("lbList");
+  const closeLbBtn = document.getElementById("closeLbBtn");
 
   /* Multiplayer Modal References */
   const mpModal = document.getElementById("mpModal");
@@ -323,12 +323,17 @@
   const quickJoinBtn = document.getElementById("quickJoinBtn");
   const mpError = document.getElementById("mpError");
 
-  /* Account UI References */
-  const accountStatusText = document.getElementById("accountStatusText");
-  const openAuthBtn = document.getElementById("openAuthBtn");
-  const signOutBtn = document.getElementById("signOutBtn");
+  /* Account Modal References */
   const authModal = document.getElementById("authModal");
   const closeAuthBtn = document.getElementById("closeAuthBtn");
+  const accountProfilePanel = document.getElementById("accountProfilePanel");
+  const accountGuestPanel = document.getElementById("accountGuestPanel");
+  const profName = document.getElementById("profName");
+  const profChapter = document.getElementById("profChapter");
+  const profTrials = document.getElementById("profTrials");
+  const profTime = document.getElementById("profTime");
+  const syncCloudBtn = document.getElementById("syncCloudBtn");
+  const modalSignOutBtn = document.getElementById("modalSignOutBtn");
   const tabLogin = document.getElementById("tabLogin");
   const tabRegister = document.getElementById("tabRegister");
   const callsignFieldWrap = document.getElementById("callsignFieldWrap");
@@ -355,6 +360,76 @@
     return Boolean(firebaseConfigured && currentUser);
   }
 
+  /* =====================================================================
+     TOP TOOLBAR TAB SWITCHER
+     ===================================================================== */
+  function closeAllOnlineTabs() {
+    authModal.style.display = "none";
+    mpModal.style.display = "none";
+    leaderboardBox.style.display = "none";
+    tabAccountBtn.classList.remove("active-tab");
+    tabMpBtn.classList.remove("active-tab");
+    tabLbBtn.classList.remove("active-tab");
+  }
+
+  function openOnlineTab(tabName) {
+    const alreadyOpen =
+      (tabName === "account" && authModal.style.display === "flex") ||
+      (tabName === "mp" && mpModal.style.display === "flex") ||
+      (tabName === "lb" && leaderboardBox.style.display === "block");
+
+    closeAllOnlineTabs();
+    if (alreadyOpen) return;
+
+    if (tabName === "account") {
+      refreshAccountModalView("login");
+      authModal.style.display = "flex";
+      tabAccountBtn.classList.add("active-tab");
+    } else if (tabName === "mp") {
+      if (!isAccountSignedIn()) {
+        refreshAccountModalView("login");
+        authModal.style.display = "flex";
+        tabAccountBtn.classList.add("active-tab");
+        showToast("SIGN IN TO ACCESS MULTIPLAYER ROOMS", "#00d4ff");
+        return;
+      }
+      mpError.textContent = "";
+      mpModal.style.display = "flex";
+      tabMpBtn.classList.add("active-tab");
+      refreshMultiplayerUI(mpSession ? mpSession.roomData : null);
+    } else if (tabName === "lb") {
+      if (!isAccountSignedIn()) {
+        refreshAccountModalView("login");
+        authModal.style.display = "flex";
+        tabAccountBtn.classList.add("active-tab");
+        showToast("SIGN IN TO VIEW LEADERBOARD", "#ffbe0b");
+        return;
+      }
+      leaderboardBox.style.display = "block";
+      tabLbBtn.classList.add("active-tab");
+      loadLeaderboard();
+    }
+  }
+
+  tabAccountBtn.onclick = () => openOnlineTab("account");
+  tabMpBtn.onclick = () => openOnlineTab("mp");
+  tabLbBtn.onclick = () => openOnlineTab("lb");
+  closeAuthBtn.onclick = closeAllOnlineTabs;
+  closeMpBtn.onclick = closeAllOnlineTabs;
+  closeLbBtn.onclick = closeAllOnlineTabs;
+
+  tabTitleBtn.onclick = () => {
+    closeAllOnlineTabs();
+    started = false;
+    titleScreen.style.display = "flex";
+    hud.style.display = "none";
+    missionBox.style.display = "none";
+    touchUI.style.display = "none";
+    storyBanner.style.display = "none";
+    tabTitleBtn.classList.add("hidden");
+    refreshAccountUI();
+  };
+
   /* Initialize Optional Multiplayer Instance */
   if (firebaseConfigured && rtdb && auth) {
     mpSession = new Multiplayer({
@@ -374,8 +449,7 @@
 
   function refreshMultiplayerUI(room) {
     if (!isAccountSignedIn()) {
-      openMpBtn.textContent = "MULTIPLAYER ROOM: OFF";
-      openMpBtn.classList.remove("mp-active");
+      tabMpBtn.textContent = "MULTIPLAYER ROOMS";
       mpActiveRoomPanel.classList.add("hidden");
       mpSetupPanel.classList.remove("hidden");
       return;
@@ -386,9 +460,7 @@
       const entries = Object.entries(players);
       const maxP = room.settings?.maxPlayers || 4;
 
-      openMpBtn.textContent = `ROOM: ${room.code} (${entries.length}/${maxP})`;
-      openMpBtn.classList.add("mp-active");
-
+      tabMpBtn.textContent = `ROOM: ${room.code} (${entries.length}/${maxP})`;
       mpActiveRoomPanel.classList.remove("hidden");
       mpSetupPanel.classList.add("hidden");
       activeRoomCode.textContent = room.code;
@@ -402,27 +474,12 @@
         )
         .join("");
     } else {
-      openMpBtn.textContent = "MULTIPLAYER ROOM: OFF (SOLO)";
-      openMpBtn.classList.remove("mp-active");
+      tabMpBtn.textContent = "MULTIPLAYER ROOMS";
       mpActiveRoomPanel.classList.add("hidden");
       mpSetupPanel.classList.remove("hidden");
       mpRoomStatus.textContent = "Play solo anytime, or host/join a 2–8 player room with a 6-character code.";
     }
   }
-
-  function openMultiplayerModal() {
-    if (!isAccountSignedIn()) {
-      openAuthModal("login");
-      return;
-    }
-    mpError.textContent = "";
-    if (document.pointerLockElement) document.exitPointerLock();
-    mpModal.style.display = "flex";
-    refreshMultiplayerUI(mpSession ? mpSession.roomData : null);
-  }
-
-  openMpBtn.onclick = openMultiplayerModal;
-  closeMpBtn.onclick = () => (mpModal.style.display = "none");
 
   createRoomBtn.onclick = async () => {
     if (!mpSession) return;
@@ -471,12 +528,39 @@
     showToast("LEFT MULTIPLAYER ROOM", "#ffbe0b");
   };
 
+  function refreshAccountModalView(mode = "login") {
+    authError.textContent = "";
+    if (isAccountSignedIn()) {
+      accountProfilePanel.classList.remove("hidden");
+      accountGuestPanel.classList.add("hidden");
+      profName.textContent = accountData.name;
+      profChapter.textContent = `${accountData.chapter} / 100`;
+      profTrials.textContent = accountData.completedMissions;
+      profTime.textContent = `${Number(accountData.totalTime).toFixed(1)}s`;
+    } else {
+      accountProfilePanel.classList.add("hidden");
+      accountGuestPanel.classList.remove("hidden");
+      authMode = mode;
+      if (mode === "register") {
+        tabRegister.classList.add("active");
+        tabLogin.classList.remove("active");
+        callsignFieldWrap.classList.remove("hidden");
+        authSubmitBtn.textContent = "CREATE ACCOUNT";
+      } else {
+        tabLogin.classList.add("active");
+        tabRegister.classList.remove("active");
+        callsignFieldWrap.classList.add("hidden");
+        authSubmitBtn.textContent = "SIGN IN";
+      }
+    }
+  }
+
   function refreshAccountUI() {
     refreshMultiplayerUI(mpSession ? mpSession.roomData : null);
     if (isAccountSignedIn()) {
-      accountStatusText.textContent = `ACCOUNT: ${accountData.name} | CLOUD SAVE ACTIVE`;
+      accountStatusText.textContent = `${accountData.name} (CH ${accountData.chapter})`;
       accountStatusText.style.color = "#00ff88";
-      openAuthBtn.classList.add("hidden");
+      tabAccountBtn.textContent = `ACCOUNT (${accountData.name})`;
       signOutBtn.classList.remove("hidden");
       playBtn.textContent =
         currentLevel > 1 ? `CONTINUE (CHAPTER ${currentLevel})` : "PLAY (CHAPTER 1)";
@@ -486,9 +570,9 @@
         resetBtn.classList.add("hidden");
       }
     } else {
-      accountStatusText.textContent = "STATUS: GUEST (SIGN IN FOR CLOUD SAVE & LEADERBOARD)";
+      accountStatusText.textContent = "GUEST (OFFLINE)";
       accountStatusText.style.color = "#00d4ff";
-      openAuthBtn.classList.remove("hidden");
+      tabAccountBtn.textContent = "SIGN IN / CLOUD SAVE";
       signOutBtn.classList.add("hidden");
       playBtn.textContent = "PLAY SOLO (OFFLINE)";
       resetBtn.classList.add("hidden");
@@ -527,6 +611,7 @@
       }
       currentLevel = accountData.chapter;
       refreshAccountUI();
+      refreshAccountModalView();
     } catch (err) {
       console.warn("Error loading cloud account:", err);
       showToast("CLOUD SAVE LOAD FAILED", "#ff2244");
@@ -562,29 +647,14 @@
     }
   }
 
-  /* Auth Modal Controls */
-  function openAuthModal(mode = "login") {
-    authMode = mode;
-    authError.textContent = "";
-    if (mode === "register") {
-      tabRegister.classList.add("active");
-      tabLogin.classList.remove("active");
-      callsignFieldWrap.classList.remove("hidden");
-      authSubmitBtn.textContent = "CREATE ACCOUNT";
-    } else {
-      tabLogin.classList.add("active");
-      tabRegister.classList.remove("active");
-      callsignFieldWrap.classList.add("hidden");
-      authSubmitBtn.textContent = "SIGN IN";
-    }
-    if (document.pointerLockElement) document.exitPointerLock();
-    authModal.style.display = "flex";
-  }
+  tabLogin.onclick = () => refreshAccountModalView("login");
+  tabRegister.onclick = () => refreshAccountModalView("register");
 
-  openAuthBtn.onclick = () => openAuthModal("login");
-  closeAuthBtn.onclick = () => (authModal.style.display = "none");
-  tabLogin.onclick = () => openAuthModal("login");
-  tabRegister.onclick = () => openAuthModal("register");
+  syncCloudBtn.onclick = async () => {
+    await saveAccountProgressToCloud();
+    refreshAccountModalView();
+    showToast("CLOUD PROGRESS SYNCED", "#00ff88");
+  };
 
   authForm.onsubmit = async (e) => {
     e.preventDefault();
@@ -623,23 +693,27 @@
         await auth.signInWithEmailAndPassword(email, password);
       }
 
-      authModal.style.display = "none";
+      closeAllOnlineTabs();
       showToast("SIGNED IN TO CLOUD ACCOUNT", "#00ff88");
     } catch (err) {
       authError.textContent = err.message || "Authentication failed.";
     }
   };
 
-  signOutBtn.onclick = async () => {
+  async function handleSignOut() {
     if (!auth) return;
     if (mpSession) await mpSession.leaveRoom();
     await auth.signOut();
     currentUser = null;
     accountData = { name: "GUEST", chapter: 1, completedMissions: 0, totalTime: 0 };
     currentLevel = 1;
+    closeAllOnlineTabs();
     refreshAccountUI();
     showToast("SIGNED OUT", "#ffbe0b");
-  };
+  }
+
+  signOutBtn.onclick = handleSignOut;
+  modalSignOutBtn.onclick = handleSignOut;
 
   if (firebaseConfigured && auth) {
     auth.onAuthStateChanged(async (user) => {
@@ -664,9 +738,6 @@
 
     if (!isAccountSignedIn() || !rtdb) {
       lbStatus.textContent = "Account required. Sign in to view and compete on the global leaderboard.";
-      const li = document.createElement("li");
-      li.innerHTML = `<span>Sign in with a Runner Account to unlock online rankings.</span>`;
-      lbList.appendChild(li);
       return;
     }
 
@@ -700,25 +771,6 @@
       console.warn(err);
     }
   }
-
-  function toggleLeaderboard(forceOpen) {
-    if (!isAccountSignedIn()) {
-      openAuthModal("login");
-      return;
-    }
-    const isOpen = leaderboardBox.style.display === "block";
-    const nextState = typeof forceOpen === "boolean" ? forceOpen : !isOpen;
-    if (nextState) {
-      if (document.pointerLockElement) document.exitPointerLock();
-      leaderboardBox.style.display = "block";
-      loadLeaderboard();
-    } else {
-      leaderboardBox.style.display = "none";
-    }
-  }
-
-  openLbTitleBtn.onclick = () => toggleLeaderboard(true);
-  closeLbBtn.onclick = () => toggleLeaderboard(false);
 
   /* Audio Synth */
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -927,7 +979,6 @@
           rp.moving = Boolean(val.moving);
           rp.chapter = val.chapter || 1;
         }
-        // Only show players currently on the same chapter
         rp.rig.group.visible = rp.chapter === currentLevel;
       }
     }
@@ -1303,7 +1354,7 @@
     walkPhase: 0,
   };
 
-  /* Input State */
+  /* Input State & Free-Cursor Drag Camera */
   const keys = {};
   const touchInput = { moveX: 0, moveY: 0, sprint: false };
   let yaw = 0;
@@ -1314,34 +1365,48 @@
   const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
 
   window.addEventListener("keydown", (e) => {
-    if (authModal.style.display === "flex" || mpModal.style.display === "flex") return;
+    if (
+      authModal.style.display === "flex" ||
+      mpModal.style.display === "flex" ||
+      leaderboardBox.style.display === "block"
+    ) {
+      if (e.code === "Escape") closeAllOnlineTabs();
+      return;
+    }
     keys[e.code] = true;
     if (!started && (e.code === "Enter" || e.code === "Space")) startGame();
     if (started && e.code === "Space") handleJump();
     if (started && e.code === "KeyR") respawn();
-    if (e.code === "KeyL") toggleLeaderboard();
-    if (e.code === "KeyM") openMultiplayerModal();
+    if (e.code === "KeyL") openOnlineTab("lb");
+    if (e.code === "KeyM") openOnlineTab("mp");
   });
   window.addEventListener("keyup", (e) => (keys[e.code] = false));
 
-  canvas.addEventListener("click", () => {
-    if (
-      started &&
-      !isTouchDevice &&
-      leaderboardBox.style.display !== "block" &&
-      authModal.style.display !== "flex" &&
-      mpModal.style.display !== "flex"
-    ) {
-      canvas.requestPointerLock();
-    }
+  let isMouseDragging = false;
+  let prevMouseX = 0;
+  let prevMouseY = 0;
+
+  canvas.addEventListener("mousedown", (e) => {
+    if (!started || isTouchDevice) return;
+    isMouseDragging = true;
+    prevMouseX = e.clientX;
+    prevMouseY = e.clientY;
   });
 
   window.addEventListener("mousemove", (e) => {
-    if (document.pointerLockElement === canvas) {
-      yaw -= e.movementX * 0.0022;
-      pitch -= e.movementY * 0.0022;
-      pitch = Math.max(-1.1, Math.min(0.65, pitch));
-    }
+    if (!isMouseDragging) return;
+    const dx = e.clientX - prevMouseX;
+    const dy = e.clientY - prevMouseY;
+    prevMouseX = e.clientX;
+    prevMouseY = e.clientY;
+
+    yaw -= dx * 0.0045;
+    pitch -= dy * 0.0045;
+    pitch = Math.max(-1.1, Math.min(0.65, pitch));
+  });
+
+  window.addEventListener("mouseup", () => {
+    isMouseDragging = false;
   });
 
   function handleJump() {
@@ -1484,25 +1549,22 @@
   function startGame() {
     if (started) return;
     started = true;
-    leaderboardBox.style.display = "none";
-    authModal.style.display = "none";
-    mpModal.style.display = "none";
+    closeAllOnlineTabs();
     buildLevel(currentLevel);
 
     titleScreen.style.display = "none";
+    tabTitleBtn.classList.remove("hidden");
     hud.style.display = "block";
     missionBox.style.display = "block";
     if (isTouchDevice) {
       touchUI.style.display = "block";
-    } else {
-      canvas.requestPointerLock();
     }
   }
 
   playBtn.onclick = startGame;
   resetBtn.onclick = async () => {
     if (!isAccountSignedIn()) {
-      openAuthModal("login");
+      openOnlineTab("account");
       return;
     }
     currentLevel = 1;
@@ -1710,6 +1772,7 @@
         accountData.totalTime += levelStats.elapsed;
         accountData.chapter = Math.max(accountData.chapter, nextChapter);
         saveAccountProgressToCloud();
+        refreshAccountUI();
         showToast(`CHAPTER ${currentLevel} SAVED TO CLOUD - ${passedMissions}/3 TRIALS`, "#ffbe0b");
       } else {
         showToast(`CHAPTER ${currentLevel} COMPLETE (SIGN IN TO SAVE PROGRESS)`, "#ffbe0b");
@@ -1723,7 +1786,7 @@
           buildLevel(currentLevel);
         } else {
           showToast("THE SUMMIT IS RESTORED - ALL 100 CHAPTERS COMPLETE", "#00ff88");
-          if (isAccountSignedIn()) toggleLeaderboard(true);
+          if (isAccountSignedIn()) openOnlineTab("lb");
         }
       }, 2200);
     }
