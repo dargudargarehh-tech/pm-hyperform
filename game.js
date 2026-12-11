@@ -1401,6 +1401,7 @@
   let throneSwordMesh = null;
   let finalBoss = null;
   let bossShockwaves = [];
+  let slashArcs = [];
   const spawnPoint = { x: 0, y: 3.2, z: 0 };
 
   function spawnEnemyOnPlatform(plat, speed, rangeFrac = 0.36) {
@@ -1587,6 +1588,7 @@
     throneSwordMesh = null;
     finalBoss = null;
     bossShockwaves = [];
+    slashArcs = [];
     bossHud.classList.add("hidden");
 
     const worldCfg = getWorldConfig(worldNum);
@@ -1871,10 +1873,44 @@
     }
   }
 
+  function spawnSlashArc(spec) {
+    const arcRadius = Math.max(1.8, spec.reach * 0.55);
+    const arcGeo = new THREE.RingGeometry(arcRadius * 0.65, arcRadius, 24, 1, -Math.PI * 0.35, Math.PI * 0.7);
+    const arcMat = new THREE.MeshBasicMaterial({
+      color: spec.guard,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.9,
+    });
+
+    const arcMesh = new THREE.Mesh(arcGeo, arcMat);
+    const facing = playerRig.group.rotation.y;
+
+    arcMesh.position.set(
+      player.x - Math.sin(facing) * 1.4,
+      player.y - 0.9,
+      player.z - Math.cos(facing) * 1.4
+    );
+
+    arcMesh.rotation.x = -Math.PI / 2 + 0.25;
+    arcMesh.rotation.z = -facing + Math.PI / 2;
+
+    levelGroup.add(arcMesh);
+    slashArcs.push({
+      mesh: arcMesh,
+      mat: arcMat,
+      dirX: -Math.sin(facing),
+      dirZ: -Math.cos(facing),
+      life: 14,
+      maxLife: 14,
+    });
+  }
+
   function performSwordSlash() {
     if (swordTierWorld <= 0 || swordSwingTimer > 0) return;
     const spec = getSwordSpec(swordTierWorld, hasChosenSword);
     swordSwingTimer = spec.cooldown;
+    spawnSlashArc(spec);
     playTone(540 + swordTierWorld * 35, "sawtooth", 0.16, 180);
 
     for (const enemy of enemies) {
@@ -2358,6 +2394,23 @@
       if (sw.radius > 34) {
         levelGroup.remove(sw.mesh);
         bossShockwaves.splice(i, 1);
+      }
+    }
+
+    // Glowing Crescent Slash Arc Animation
+    for (let i = slashArcs.length - 1; i >= 0; i--) {
+      const arc = slashArcs[i];
+      arc.life--;
+      arc.mesh.position.x += arc.dirX * 0.16;
+      arc.mesh.position.z += arc.dirZ * 0.16;
+      arc.mesh.scale.multiplyScalar(1.03);
+      arc.mat.opacity = Math.max(0, (arc.life / arc.maxLife) * 0.9);
+
+      if (arc.life <= 0) {
+        levelGroup.remove(arc.mesh);
+        arc.mesh.geometry.dispose();
+        arc.mat.dispose();
+        slashArcs.splice(i, 1);
       }
     }
 
