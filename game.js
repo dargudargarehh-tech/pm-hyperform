@@ -48,7 +48,7 @@
       platEdge: 0x00ff88,
       platMoving: 0x9b5de5,
       lines: [
-        "Step up to the Ashen Throne behind you to claim your starter sword.",
+        "Step up to the Ashen Shrine behind you to adopt Chikorita as your companion.",
         "Every beacon you light restores power to the outer foundry grid.",
         "Long ago, runners crossed these catwalks to carry sparks to the upper spire.",
         "The lower struts are fracturing. Trust your momentum and watch the gaps.",
@@ -70,7 +70,7 @@
       platEdge: 0x00e5ff,
       platMoving: 0x0096c7,
       lines: [
-        "Above the infinite digital tide, hydro-relays hum with azure current.",
+        "Adopt Diggy at the Cyber Ocean Shrine—a cloudy transparent calcite crystal that boosts your leap!",
         "Keep your stride fluid—the sea below pulls down any runner who hesitates.",
         "Tidal turbines power the violet and cyan kinetic platforms.",
         "Ascend toward the orbital lighthouse at Level 100.",
@@ -93,7 +93,7 @@
       platMoving: 0x38b000,
       lines: [
         "Bio-luminescent spores drift above the emerald acid marshes.",
-        "Red sentinels guard the filtration walkways. Slash or stomp them to clear the path.",
+        "Red sentinels guard the filtration walkways. Use your Pet Pulse or stomp them to clear the path.",
         "Thermal vents launch runners high through the canopy mist.",
         "Reach the upper dome before the spore fog thickens.",
       ],
@@ -115,7 +115,7 @@
       platMoving: 0x56cfe1,
       lines: [
         "Crystalline ice bridges span the frozen chasms of the Northern Spire.",
-        "High altitude winds test every double jump across the glacier.",
+        "Adopt Frostlet to unlock a Triple Jump across the glacier.",
         "Golden thermal pads melt through the frost to boost your ascent.",
         "The summit beacon glitters through the sub-zero horizon.",
       ],
@@ -160,7 +160,7 @@
       lines: [
         "Neon laser grids stretch endlessly beneath a magenta horizon.",
         "Every platform pulses in sync with the Hyperform mainframe.",
-        "Red sentries patrol the retro-grid highways—strike them down.",
+        "Red sentries patrol the retro-grid highways—pulse them down.",
         "Ride the synth-wave all the way to Level 100.",
       ],
     },
@@ -204,7 +204,7 @@
       lines: [
         "Floating jade sanctuaries drift high above the cloud sea.",
         "Ancient wind-chimes echo across the suspended temple bridges.",
-        "Master the double jump to link distant sanctuary islands.",
+        "Jade Wyrmling grants feather-light air glide between islands.",
         "The sky-temple gates open only to those who conquer all 100 trials.",
       ],
     },
@@ -248,7 +248,7 @@
       lines: [
         "Welcome to Aetherium Infinity—the celestial crown of Hyperform.",
         "Golden starlight illuminates the final 100 bridges of the universe.",
-        "At Level 100 awaits the Golden Throne and the Sword of the Chosen One.",
+        "At Level 100 awaits the Golden Shrine and the Chosen Sovereign companion.",
         "Defeat the Sovereign Hyper-Titan to claim eternal legend.",
       ],
     },
@@ -259,36 +259,233 @@
   }
 
   /* =====================================================================
-     10 WORLD SWORD TIERS + FINAL CHOSEN ONE BLADE
+     10 WORLD COMPANION PETS + CHOSEN SOVEREIGN PET (WITH UNIQUE PERKS)
      ===================================================================== */
-  const WORLD_SWORDS = [
-    { world: 1, name: "ASHEN INITIATE BLADE", hilt: 0x8d99ae, guard: 0x00ff88, blade: 0xd8e2dc, glow: false, length: 1.55, reach: 4.2, cooldown: 20 },
-    { world: 2, name: "HYDRO-PULSE SABER", hilt: 0x1d3557, guard: 0x00e5ff, blade: 0x48cae4, glow: true, length: 1.62, reach: 4.5, cooldown: 19 },
-    { world: 3, name: "VENOM-FANG KATANA", hilt: 0x1b4332, guard: 0x70ff75, blade: 0x52b788, glow: true, length: 1.68, reach: 4.8, cooldown: 18 },
-    { world: 4, name: "GLACIAL FROSTBRAND", hilt: 0x2b2d42, guard: 0xa6e1fa, blade: 0xe0fbfc, glow: true, length: 1.74, reach: 5.1, cooldown: 17 },
-    { world: 5, name: "SOLAR FLARE CLAYMORE", hilt: 0x5c2018, guard: 0xffb703, blade: 0xfb8500, glow: true, length: 1.80, reach: 5.4, cooldown: 16 },
-    { world: 6, name: "SYNTHWAVE LASER-EDGE", hilt: 0x240046, guard: 0xff4dff, blade: 0xf72585, glow: true, length: 1.86, reach: 5.7, cooldown: 15 },
-    { world: 7, name: "OBSIDIAN ECLIPSE BLADE", hilt: 0x10002b, guard: 0xc77dff, blade: 0x7b2cbf, glow: true, length: 1.92, reach: 6.0, cooldown: 14 },
-    { world: 8, name: "JADE SKY-TEMPLE REAVER", hilt: 0x0b2545, guard: 0x80ffdb, blade: 0x64dfdf, glow: true, length: 1.98, reach: 6.3, cooldown: 13 },
-    { world: 9, name: "CRIMSON NEXUS HALBERD", hilt: 0x370617, guard: 0xff758f, blade: 0xff0a37, glow: true, length: 2.05, reach: 6.6, cooldown: 12 },
-    { world: 10, name: "AETHERIUM STARLIGHT BLADE", hilt: 0xffbe0b, guard: 0xffe169, blade: 0xfff3b0, glow: true, length: 2.12, reach: 7.0, cooldown: 11 },
+  const WORLD_PETS = [
+    {
+      world: 1,
+      id: "chikorita",
+      name: "CHIKORITA",
+      perkText: "+12% Speed & Wide Beacon Magnet",
+      color: 0x7ae582,
+      accent: 0x2b9348,
+      speedMult: 1.12,
+      sprintMult: 1.12,
+      jumpMult: 1.0,
+      maxJumps: 2,
+      coyoteBonus: 0,
+      beaconRange: 7.8,
+      bounceMult: 1.0,
+      glideGravity: 1.0,
+      pulseReach: 5.2,
+      pulseCooldown: 26,
+    },
+    {
+      world: 2,
+      id: "diggy",
+      name: "DIGGY (CALCITE)",
+      perkText: "+15% Jump & Extended Coyote Time",
+      color: 0xdff6ff,
+      accent: 0x90e0ef,
+      speedMult: 1.06,
+      sprintMult: 1.08,
+      jumpMult: 1.15,
+      maxJumps: 2,
+      coyoteBonus: 7,
+      beaconRange: 5.5,
+      bounceMult: 1.05,
+      glideGravity: 0.94,
+      pulseReach: 5.6,
+      pulseCooldown: 24,
+    },
+    {
+      world: 3,
+      id: "shaper_mini",
+      name: "SHAPER MINI",
+      perkText: "+18% Sprint Speed & +15% Jump",
+      color: 0x00ffe1,
+      accent: 0x2b3440,
+      speedMult: 1.12,
+      sprintMult: 1.18,
+      jumpMult: 1.15,
+      maxJumps: 2,
+      coyoteBonus: 3,
+      beaconRange: 5.8,
+      bounceMult: 1.08,
+      glideGravity: 0.92,
+      pulseReach: 6.0,
+      pulseCooldown: 22,
+    },
+    {
+      world: 4,
+      id: "frostlet",
+      name: "FROSTLET",
+      perkText: "Triple Jump & +22% Air Control",
+      color: 0xa6e1fa,
+      accent: 0xffffff,
+      speedMult: 1.14,
+      sprintMult: 1.16,
+      jumpMult: 1.12,
+      maxJumps: 3,
+      coyoteBonus: 3,
+      beaconRange: 6.0,
+      bounceMult: 1.08,
+      glideGravity: 0.9,
+      pulseReach: 6.2,
+      pulseCooldown: 21,
+    },
+    {
+      world: 5,
+      id: "solis",
+      name: "SOLIS",
+      perkText: "+20% Speed & +20% Bounce Boost",
+      color: 0xffb703,
+      accent: 0xfb8500,
+      speedMult: 1.2,
+      sprintMult: 1.22,
+      jumpMult: 1.14,
+      maxJumps: 2,
+      coyoteBonus: 3,
+      beaconRange: 6.2,
+      bounceMult: 1.2,
+      glideGravity: 0.92,
+      pulseReach: 6.6,
+      pulseCooldown: 20,
+    },
+    {
+      world: 6,
+      id: "synth_bit",
+      name: "SYNTH-BIT",
+      perkText: "+25% Sprint & Wide Pulse Radius",
+      color: 0xff4dff,
+      accent: 0x00ffff,
+      speedMult: 1.2,
+      sprintMult: 1.25,
+      jumpMult: 1.16,
+      maxJumps: 2,
+      coyoteBonus: 4,
+      beaconRange: 6.5,
+      bounceMult: 1.12,
+      glideGravity: 0.9,
+      pulseReach: 7.8,
+      pulseCooldown: 18,
+    },
+    {
+      world: 7,
+      id: "umbra",
+      name: "UMBRA",
+      perkText: "Triple Jump & +25% Speed",
+      color: 0x9d4edd,
+      accent: 0xe0aaff,
+      speedMult: 1.25,
+      sprintMult: 1.26,
+      jumpMult: 1.18,
+      maxJumps: 3,
+      coyoteBonus: 4,
+      beaconRange: 6.8,
+      bounceMult: 1.15,
+      glideGravity: 0.88,
+      pulseReach: 7.2,
+      pulseCooldown: 17,
+    },
+    {
+      world: 8,
+      id: "jade_wyrm",
+      name: "JADE WYRMLING",
+      perkText: "+28% Jump & Feather Air Glide",
+      color: 0x80ffdb,
+      accent: 0x48bfe3,
+      speedMult: 1.24,
+      sprintMult: 1.26,
+      jumpMult: 1.28,
+      maxJumps: 2,
+      coyoteBonus: 5,
+      beaconRange: 7.2,
+      bounceMult: 1.18,
+      glideGravity: 0.78,
+      pulseReach: 7.4,
+      pulseCooldown: 16,
+    },
+    {
+      world: 9,
+      id: "crimson_spark",
+      name: "CRIMSON SPARK",
+      perkText: "+30% Speed & Rapid Pulse Cooldown",
+      color: 0xff0a37,
+      accent: 0xff758f,
+      speedMult: 1.3,
+      sprintMult: 1.32,
+      jumpMult: 1.2,
+      maxJumps: 2,
+      coyoteBonus: 5,
+      beaconRange: 7.5,
+      bounceMult: 1.2,
+      glideGravity: 0.86,
+      pulseReach: 7.8,
+      pulseCooldown: 12,
+    },
+    {
+      world: 10,
+      id: "aetherion",
+      name: "AETHERION",
+      perkText: "+32% Speed, +25% Jump & Triple Jump",
+      color: 0xffd60a,
+      accent: 0xfff3b0,
+      speedMult: 1.32,
+      sprintMult: 1.35,
+      jumpMult: 1.25,
+      maxJumps: 3,
+      coyoteBonus: 6,
+      beaconRange: 8.0,
+      bounceMult: 1.22,
+      glideGravity: 0.82,
+      pulseReach: 8.2,
+      pulseCooldown: 12,
+    },
   ];
 
-  const CHOSEN_ONE_SWORD = {
+  const CHOSEN_SOVEREIGN_PET = {
     world: 10,
-    name: "BLADE OF THE CHOSEN ONE",
-    hilt: 0xffd60a,
-    guard: 0xffbe0b,
-    blade: 0x00ffff,
-    glow: true,
-    length: 2.35,
-    reach: 7.8,
-    cooldown: 10,
+    id: "chosen_sovereign",
+    name: "CHOSEN SOVEREIGN",
+    perkText: "+40% Speed, +30% Jump, Triple Jump & 2x Boss Pulse",
+    color: 0xffd60a,
+    accent: 0x00ffff,
+    speedMult: 1.4,
+    sprintMult: 1.42,
+    jumpMult: 1.3,
+    maxJumps: 3,
+    coyoteBonus: 8,
+    beaconRange: 9.0,
+    bounceMult: 1.25,
+    glideGravity: 0.78,
+    pulseReach: 9.2,
+    pulseCooldown: 10,
   };
 
-  function getSwordSpec(worldNum, isChosen = false) {
-    if (isChosen) return CHOSEN_ONE_SWORD;
-    return WORLD_SWORDS[worldNum - 1] || WORLD_SWORDS[0];
+  const DEFAULT_PET_PERKS = {
+    world: 0,
+    id: "none",
+    name: "NONE (VISIT SHRINE)",
+    perkText: "BASE RUNNER STATS",
+    color: 0x00ff88,
+    accent: 0x00d4ff,
+    speedMult: 1.0,
+    sprintMult: 1.0,
+    jumpMult: 1.0,
+    maxJumps: 2,
+    coyoteBonus: 0,
+    beaconRange: 5.0,
+    bounceMult: 1.0,
+    glideGravity: 1.0,
+    pulseReach: 0,
+    pulseCooldown: 24,
+  };
+
+  function getPetSpec(worldNum, isChosen = false) {
+    if (worldNum <= 0) return DEFAULT_PET_PERKS;
+    if (isChosen) return CHOSEN_SOVEREIGN_PET;
+    return WORLD_PETS[worldNum - 1] || WORLD_PETS[0];
   }
 
   /* =====================================================================
@@ -365,7 +562,7 @@
       } catch (_) {}
     }
 
-    async createRoom(inputSettings = {}, playerName = "RUNNER") {
+    async createRoom(inputSettings = {}, playerName = "RUNNER", charType = "stickman") {
       try {
         const user = this._requireUser();
         await this.leaveRoom();
@@ -381,6 +578,7 @@
           players: {
             [user.uid]: {
               name: String(playerName).slice(0, 16),
+              charType,
               world: 1,
               level: 1,
               x: 0,
@@ -402,7 +600,7 @@
       }
     }
 
-    async joinRoom(rawCode, playerName = "RUNNER") {
+    async joinRoom(rawCode, playerName = "RUNNER", charType = "stickman") {
       try {
         const user = this._requireUser();
         const code = String(rawCode || "").trim().toUpperCase();
@@ -429,6 +627,7 @@
         await roomRef.child(`players/${user.uid}`).set(
           json({
             name: String(playerName).slice(0, 16),
+            charType,
             world: 1,
             level: 1,
             x: 0,
@@ -448,7 +647,7 @@
       }
     }
 
-    async quickJoin(playerName = "RUNNER") {
+    async quickJoin(playerName = "RUNNER", charType = "stickman") {
       try {
         this._requireUser();
         const snap = await this.db
@@ -459,7 +658,11 @@
           .get();
 
         if (!snap.exists()) {
-          return await this.createRoom({ name: `${playerName}'s Room`, isPublic: true, maxPlayers: 4 }, playerName);
+          return await this.createRoom(
+            { name: `${playerName}'s Room`, isPublic: true, maxPlayers: 4 },
+            playerName,
+            charType
+          );
         }
 
         let openCode = null;
@@ -474,9 +677,13 @@
         });
 
         if (openCode) {
-          return await this.joinRoom(openCode, playerName);
+          return await this.joinRoom(openCode, playerName, charType);
         }
-        return await this.createRoom({ name: `${playerName}'s Room`, isPublic: true, maxPlayers: 4 }, playerName);
+        return await this.createRoom(
+          { name: `${playerName}'s Room`, isPublic: true, maxPlayers: 4 },
+          playerName,
+          charType
+        );
       } catch (err) {
         this.onError(err);
         throw err;
@@ -540,6 +747,7 @@
   const hud = document.getElementById("hud");
   const hudChapter = document.getElementById("hudChapter");
   const hudStats = document.getElementById("hudStats");
+  const hudPerks = document.getElementById("hudPerks");
   const hudBeacons = document.getElementById("hudBeacons");
   const bossHud = document.getElementById("bossHud");
   const bossHpFill = document.getElementById("bossHpFill");
@@ -559,6 +767,10 @@
   const howToPlayBtn = document.getElementById("howToPlayBtn");
   const patchNotesBtn = document.getElementById("patchNotesBtn");
   const resetBtn = document.getElementById("resetBtn");
+
+  /* Character Selector Buttons */
+  const charStickmanBtn = document.getElementById("charStickmanBtn");
+  const charShaperBtn = document.getElementById("charShaperBtn");
 
   /* Top Toolbar Tab Buttons */
   const tabAccountBtn = document.getElementById("tabAccountBtn");
@@ -632,6 +844,7 @@
   };
   let currentWorld = 1;
   let currentLevel = 1;
+  let selectedCharacter = "stickman";
   let authMode = "login";
   let mpSession = null;
 
@@ -783,7 +996,8 @@
           maxPlayers: Number(mpMaxPlayers.value),
           isPublic: mpIsPublic.checked,
         },
-        accountData.name
+        accountData.name,
+        selectedCharacter
       );
       showToast(`ROOM ${code} CREATED`, "#00ff88");
     } catch (_) {}
@@ -793,7 +1007,7 @@
     if (!mpSession) return;
     mpError.textContent = "";
     try {
-      const code = await mpSession.joinRoom(mpJoinCode.value, accountData.name);
+      const code = await mpSession.joinRoom(mpJoinCode.value, accountData.name, selectedCharacter);
       showToast(`JOINED ROOM ${code}`, "#00ff88");
     } catch (_) {}
   };
@@ -802,7 +1016,7 @@
     if (!mpSession) return;
     mpError.textContent = "";
     try {
-      const code = await mpSession.quickJoin(accountData.name);
+      const code = await mpSession.quickJoin(accountData.name, selectedCharacter);
       showToast(`CONNECTED TO ROOM ${code}`, "#00ff88");
     } catch (_) {}
   };
@@ -1186,7 +1400,9 @@
     return sprite;
   }
 
-  /* 3D Stickman Builder */
+  /* =====================================================================
+     CHARACTER BUILDERS: NEON STICKMAN & SHAPER (MATCHING SCREENSHOT)
+     ===================================================================== */
   function createStickman(colorHex, labelName = "", borderColor = "#00ff88") {
     const group = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({
@@ -1227,10 +1443,97 @@
       group.add(createNameTagSprite(labelName, borderColor));
     }
 
-    return { group, leftArm, rightArm, leftLeg, rightLeg };
+    return { group, leftArm, rightArm, leftLeg, rightLeg, halo: null };
+  }
+
+  /* Shaper Character: Glowing Cyan Disc Halo, Dark Sphere Head + 2 Cyan Square Eyes, Dark Cloak & Cyan Legs */
+  function createShaperRig(labelName = "", borderColor = "#00ffe1") {
+    const group = new THREE.Group();
+
+    const cyanGlowMat = new THREE.MeshBasicMaterial({ color: 0x00ffe1 });
+    const headDarkMat = new THREE.MeshStandardMaterial({
+      color: 0x08161a,
+      roughness: 0.45,
+      metalness: 0.3,
+    });
+    const cloakMat = new THREE.MeshStandardMaterial({
+      color: 0x2c3645,
+      emissive: 0x3b2c1a,
+      emissiveIntensity: 0.25,
+      roughness: 0.5,
+      metalness: 0.2,
+    });
+
+    // Floating glowing cyan oval/disc halo above head
+    const halo = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.12, 24), cyanGlowMat);
+    halo.scale.set(1.0, 1.0, 0.85);
+    halo.position.y = 2.42;
+    group.add(halo);
+
+    // Dark spherical head
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 20), headDarkMat);
+    head.position.y = 1.92;
+    head.castShadow = true;
+    group.add(head);
+
+    // Two glowing cyan square eyes facing forward (-Z)
+    const eyeGeo = new THREE.BoxGeometry(0.08, 0.08, 0.05);
+    const leftEye = new THREE.Mesh(eyeGeo, cyanGlowMat);
+    leftEye.position.set(-0.12, 1.95, -0.34);
+    group.add(leftEye);
+
+    const rightEye = new THREE.Mesh(eyeGeo, cyanGlowMat);
+    rightEye.position.set(0.12, 1.95, -0.34);
+    group.add(rightEye);
+
+    // Triangular / Trapezoidal dark slate cloak body
+    const cloak = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.56, 1.15, 4), cloakMat);
+    cloak.rotation.y = Math.PI / 4;
+    cloak.position.y = 1.05;
+    cloak.castShadow = true;
+    group.add(cloak);
+
+    // Subtle hidden arm pivots for consistent animation interface
+    const leftArm = new THREE.Group();
+    leftArm.position.set(-0.32, 1.45, 0);
+    group.add(leftArm);
+
+    const rightArm = new THREE.Group();
+    rightArm.position.set(0.32, 1.45, 0);
+    group.add(rightArm);
+
+    // Two vertical glowing cyan legs sticking out beneath cloak
+    function makeShaperLeg(x) {
+      const pivot = new THREE.Group();
+      pivot.position.set(x, 0.62, 0);
+      const legMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.62, 0.13), cyanGlowMat);
+      legMesh.position.y = -0.31;
+      pivot.add(legMesh);
+      group.add(pivot);
+      return pivot;
+    }
+
+    const leftLeg = makeShaperLeg(-0.22);
+    const rightLeg = makeShaperLeg(0.22);
+
+    if (labelName) {
+      group.add(createNameTagSprite(labelName, borderColor));
+    }
+
+    return { group, leftArm, rightArm, leftLeg, rightLeg, halo };
+  }
+
+  function buildRunnerRig(charType, labelName = "") {
+    if (charType === "shaper") {
+      return createShaperRig(labelName, "#00ffe1");
+    }
+    return createStickman(0x00ff66, labelName, "#00ff88");
   }
 
   function animateStickman(rig, phase, isAirborne, isMoving) {
+    if (rig.halo) {
+      rig.halo.position.y = 2.42 + Math.sin(phase * 0.5) * 0.04;
+    }
     if (isAirborne) {
       rig.leftArm.rotation.x = -2.4;
       rig.rightArm.rotation.x = -2.4;
@@ -1250,59 +1553,152 @@
     }
   }
 
-  const playerRig = createStickman(0x00ff66);
+  let playerRig = buildRunnerRig(selectedCharacter);
   scene.add(playerRig.group);
 
-  /* World Sword & Chosen One Sword Builder */
-  let swordTierWorld = 0;
-  let hasChosenSword = false;
-  let swordSwingTimer = 0;
-
-  function createSword(spec) {
-    const swordGroup = new THREE.Group();
-
-    const hilt = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.06, 0.06, 0.45, 8),
-      new THREE.MeshStandardMaterial({ color: spec.hilt, metalness: 0.8, roughness: 0.25 })
-    );
-    swordGroup.add(hilt);
-
-    const guard = new THREE.Mesh(
-      new THREE.BoxGeometry(0.58, 0.1, 0.14),
-      new THREE.MeshStandardMaterial({ color: spec.guard, metalness: 0.8, roughness: 0.25 })
-    );
-    guard.position.y = 0.22;
-    swordGroup.add(guard);
-
-    const blade = new THREE.Mesh(
-      new THREE.BoxGeometry(spec.glow ? 0.14 : 0.11, spec.length, 0.04),
-      spec.glow
-        ? new THREE.MeshBasicMaterial({ color: spec.blade })
-        : new THREE.MeshStandardMaterial({ color: spec.blade, metalness: 0.75, roughness: 0.2 })
-    );
-    blade.position.y = 0.24 + spec.length / 2;
-    swordGroup.add(blade);
-
-    return swordGroup;
+  function setSelectedCharacter(charType) {
+    selectedCharacter = charType === "shaper" ? "shaper" : "stickman";
+    if (charStickmanBtn && charShaperBtn) {
+      charStickmanBtn.classList.toggle("active-char", selectedCharacter === "stickman");
+      charShaperBtn.classList.toggle("active-char", selectedCharacter === "shaper");
+    }
+    scene.remove(playerRig.group);
+    playerRig = buildRunnerRig(selectedCharacter);
+    playerRig.group.position.set(player.x, player.y - player.height, player.z);
+    scene.add(playerRig.group);
   }
 
-  let playerSword = createSword(WORLD_SWORDS[0]);
-  playerSword.position.set(0, -0.68, -0.22);
-  playerSword.rotation.x = -Math.PI / 2.4;
-  playerSword.visible = false;
-  playerRig.rightArm.add(playerSword);
+  if (charStickmanBtn) charStickmanBtn.onclick = () => setSelectedCharacter("stickman");
+  if (charShaperBtn) charShaperBtn.onclick = () => setSelectedCharacter("shaper");
 
-  function equipPlayerSword(worldNum, isChosen = false) {
-    swordTierWorld = worldNum;
-    hasChosenSword = isChosen;
-    const spec = getSwordSpec(worldNum, isChosen);
+  /* =====================================================================
+     3D COMPANION PET MODELS (CHIKORITA, DIGGY CALCITE, SHAPER MINI, ETC.)
+     ===================================================================== */
+  let activePetWorld = 0;
+  let hasChosenPet = false;
+  let petPulseTimer = 0;
+  let activePetMesh = null;
+  const petPos = { x: 0, y: 3.5, z: 1.5, bobPhase: 0 };
 
-    playerRig.rightArm.remove(playerSword);
-    playerSword = createSword(spec);
-    playerSword.position.set(0, -0.68, -0.22);
-    playerSword.rotation.x = -Math.PI / 2.4;
-    playerSword.visible = worldNum > 0;
-    playerRig.rightArm.add(playerSword);
+  function createPetModel(spec) {
+    const petGroup = new THREE.Group();
+
+    if (spec.id === "chikorita") {
+      // Cute rounded pear-shaped green body + head leaf + neck buds
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x8ce99a, roughness: 0.4 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x2b9348, roughness: 0.35 });
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xd90429 });
+
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), bodyMat);
+      body.scale.set(0.95, 1.25, 0.95);
+      petGroup.add(body);
+
+      // Leaf crest on top of head
+      const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.75, 6), leafMat);
+      leaf.position.set(0, 0.65, 0.12);
+      leaf.rotation.x = -0.55;
+      petGroup.add(leaf);
+
+      // Red eyes
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), eyeMat);
+      eyeL.position.set(-0.16, 0.18, -0.36);
+      petGroup.add(eyeL);
+
+      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), eyeMat);
+      eyeR.position.set(0.16, 0.18, -0.36);
+      petGroup.add(eyeR);
+    } else if (spec.id === "diggy") {
+      // Parallelogram-shaped piece of cloudy transparent calcite
+      const calciteMat = new THREE.MeshPhysicalMaterial({
+        color: 0xeaf8ff,
+        emissive: 0x66c2e0,
+        emissiveIntensity: 0.22,
+        transparent: true,
+        opacity: 0.62,
+        roughness: 0.25,
+        metalness: 0.05,
+      });
+
+      const rhomboidGeo = new THREE.BoxGeometry(0.85, 0.58, 0.48);
+      // Shear vertices to form a true 3D parallelogram / rhomboid prism
+      const posAttr = rhomboidGeo.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const y = posAttr.getY(i);
+        const z = posAttr.getZ(i);
+        posAttr.setX(i, posAttr.getX(i) + y * 0.48 + z * 0.25);
+      }
+      rhomboidGeo.computeVertexNormals();
+
+      const crystal = new THREE.Mesh(rhomboidGeo, calciteMat);
+      const edges = new THREE.EdgesGeometry(rhomboidGeo);
+      const wireframe = new THREE.LineSegments(
+        edges,
+        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })
+      );
+      crystal.add(wireframe);
+
+      // Cloudy inner core inclusion
+      const innerCloud = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.22, 1),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 })
+      );
+      crystal.add(innerCloud);
+      petGroup.add(crystal);
+    } else if (spec.id === "shaper_mini") {
+      const miniShaper = createShaperRig();
+      miniShaper.group.scale.set(0.48, 0.48, 0.48);
+      petGroup.add(miniShaper.group);
+    } else if (spec.id === "chosen_sovereign") {
+      const core = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.45, 0),
+        new THREE.MeshBasicMaterial({ color: 0xffd60a })
+      );
+      const halo = new THREE.Mesh(
+        new THREE.TorusGeometry(0.68, 0.06, 12, 28),
+        new THREE.MeshBasicMaterial({ color: 0x00ffff })
+      );
+      halo.rotation.x = Math.PI / 2;
+      petGroup.add(core, halo);
+    } else {
+      // Distinct geometric neon spirit for each remaining world pet
+      const core = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.38, spec.world % 2),
+        new THREE.MeshStandardMaterial({
+          color: spec.color,
+          emissive: spec.color,
+          emissiveIntensity: 0.45,
+          roughness: 0.25,
+        })
+      );
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.55, 0.04, 10, 24),
+        new THREE.MeshBasicMaterial({ color: spec.accent })
+      );
+      ring.rotation.x = Math.PI / 2.4;
+      petGroup.add(core, ring);
+    }
+
+    return petGroup;
+  }
+
+  function equipCompanionPet(worldNum, isChosen = false) {
+    activePetWorld = worldNum;
+    hasChosenPet = isChosen;
+
+    if (activePetMesh) {
+      scene.remove(activePetMesh);
+      activePetMesh = null;
+    }
+
+    if (worldNum > 0) {
+      const spec = getPetSpec(worldNum, isChosen);
+      activePetMesh = createPetModel(spec);
+      petPos.x = player.x + 1.2;
+      petPos.y = player.y - 0.5;
+      petPos.z = player.z + 1.2;
+      activePetMesh.position.set(petPos.x, petPos.y, petPos.z);
+      scene.add(activePetMesh);
+    }
 
     if (btnAttack) {
       if (isTouchDevice && worldNum > 0) btnAttack.classList.remove("hidden");
@@ -1326,7 +1722,7 @@
 
         let rp = remotePlayers.get(uid);
         if (!rp) {
-          const rig = createStickman(0x00ff66, val.name || "RUNNER");
+          const rig = buildRunnerRig(val.charType || "stickman", val.name || "RUNNER");
           rig.group.position.set(val.x || 0, val.y || 0, val.z || 0);
           multiplayerGroup.add(rig.group);
           rp = {
@@ -1371,6 +1767,7 @@
 
     mpSession.syncPlayerState({
       name: accountData.name,
+      charType: selectedCharacter,
       world: currentWorld,
       level: currentLevel,
       x: Number(player.x.toFixed(2)),
@@ -1409,7 +1806,7 @@
     };
   }
 
-  /* Level Objects, Throne & Final Boss State */
+  /* Level Objects, Pet Shrine & Final Boss State */
   const levelGroup = new THREE.Group();
   scene.add(levelGroup);
 
@@ -1417,11 +1814,11 @@
   let checkpoints = [];
   let enemies = [];
   let goalOrb = null;
-  let thronePedestal = null;
-  let throneSwordMesh = null;
+  let shrinePedestal = null;
+  let shrinePetMesh = null;
   let finalBoss = null;
   let bossShockwaves = [];
-  let slashArcs = [];
+  let pulseRings = [];
   const spawnPoint = { x: 0, y: 3.2, z: 0 };
 
   function spawnEnemyOnPlatform(plat, speed, rangeFrac = 0.36) {
@@ -1525,9 +1922,9 @@
       return [
         {
           id: "chosen",
-          label: "Chosen One: Claim the Throne Sword",
-          check: () => hasChosenSword,
-          progress: () => (hasChosenSword ? "CLAIMED" : "LOCKED"),
+          label: "Chosen Companion: Adopt Chosen Sovereign",
+          check: () => hasChosenPet,
+          progress: () => (hasChosenPet ? "ADOPTED" : "LOCKED"),
         },
         {
           id: "flawless",
@@ -1568,9 +1965,10 @@
 
   let storyTimeout = null;
   function updateStoryBanner(worldCfg, lvl) {
+    const petSpec = getPetSpec(worldCfg.id, false);
     const line =
       lvl === 1
-        ? `The ${worldCfg.name} Throne awaits behind you—claim the ${getSwordSpec(worldCfg.id, false).name}!`
+        ? `The ${worldCfg.name} Shrine awaits behind you—adopt ${petSpec.name} (${petSpec.perkText})!`
         : worldCfg.lines[(lvl - 1) % worldCfg.lines.length];
     storyBanner.style.display = "block";
     storyBanner.style.opacity = "1";
@@ -1600,15 +1998,15 @@
     goalOrb = null;
 
     const isWorldStart = lvl === 1;
-    const startingSwordTier = isWorldStart ? worldNum - 1 : worldNum;
-    equipPlayerSword(startingSwordTier, false);
-    swordSwingTimer = 0;
+    const startingPetTier = isWorldStart ? worldNum - 1 : worldNum;
+    equipCompanionPet(startingPetTier, false);
+    petPulseTimer = 0;
 
-    thronePedestal = null;
-    throneSwordMesh = null;
+    shrinePedestal = null;
+    shrinePetMesh = null;
     finalBoss = null;
     bossShockwaves = [];
-    slashArcs = [];
+    pulseRings = [];
     bossHud.classList.add("hidden");
 
     const worldCfg = getWorldConfig(worldNum);
@@ -1631,47 +2029,42 @@
     spawnPoint.y = 3.2;
     spawnPoint.z = 0;
 
-    // World Upgrade Throne on Level 1 of EVERY World (Worlds 1 - 10)
+    // World Pet Shrine on Level 1 of EVERY World (Worlds 1 - 10)
     if (isWorldStart) {
-      const upgradeSpec = getSwordSpec(worldNum, false);
+      const petSpec = getPetSpec(worldNum, false);
 
-      const worldThrone = new THREE.Group();
-      worldThrone.position.set(0, 1.0, 5.2);
+      const shrineArch = new THREE.Group();
+      shrineArch.position.set(0, 1.0, 5.2);
 
-      const seat = new THREE.Mesh(
-        new THREE.BoxGeometry(3.4, 1.4, 2.2),
+      const base = new THREE.Mesh(
+        new THREE.BoxGeometry(3.4, 0.8, 2.2),
         new THREE.MeshStandardMaterial({ color: worldCfg.platNormal, metalness: 0.6, roughness: 0.3 })
       );
-      seat.position.y = 0.7;
-      worldThrone.add(seat);
+      base.position.y = 0.4;
+      shrineArch.add(base);
 
-      const back = new THREE.Mesh(
-        new THREE.BoxGeometry(3.6, 5.0, 0.6),
-        new THREE.MeshStandardMaterial({
-          color: upgradeSpec.guard,
-          emissive: upgradeSpec.guard,
-          emissiveIntensity: 0.35,
-        })
+      const haloRing = new THREE.Mesh(
+        new THREE.TorusGeometry(2.1, 0.14, 16, 32),
+        new THREE.MeshBasicMaterial({ color: petSpec.color })
       );
-      back.position.set(0, 2.5, 0.8);
-      worldThrone.add(back);
-      levelGroup.add(worldThrone);
+      haloRing.position.set(0, 2.5, 0.6);
+      shrineArch.add(haloRing);
+      levelGroup.add(shrineArch);
 
-      thronePedestal = new THREE.Mesh(
+      shrinePedestal = new THREE.Mesh(
         new THREE.CylinderGeometry(1.0, 1.3, 1.1, 16),
         new THREE.MeshStandardMaterial({
-          color: upgradeSpec.guard,
-          emissive: upgradeSpec.guard,
+          color: petSpec.color,
+          emissive: petSpec.color,
           emissiveIntensity: 0.35,
         })
       );
-      thronePedestal.position.set(0, 1.55, 2.8);
-      levelGroup.add(thronePedestal);
+      shrinePedestal.position.set(0, 1.55, 2.8);
+      levelGroup.add(shrinePedestal);
 
-      throneSwordMesh = createSword(upgradeSpec);
-      throneSwordMesh.position.set(0, 3.0, 2.8);
-      throneSwordMesh.rotation.z = Math.PI;
-      levelGroup.add(throneSwordMesh);
+      shrinePetMesh = createPetModel(petSpec);
+      shrinePetMesh.position.set(0, 2.8, 2.8);
+      levelGroup.add(shrinePetMesh);
     }
 
     for (let i = 1; i <= stepCount; i++) {
@@ -1723,35 +2116,27 @@
       const arenaZ = cz - 18;
       addPlatform(cx, cy, arenaZ, 44, 2.5, 44, "normal", worldCfg);
 
-      const throneGroup = new THREE.Group();
-      throneGroup.position.set(cx, cy + 1.25, arenaZ - 16);
+      const shrineGroup = new THREE.Group();
+      shrineGroup.position.set(cx, cy + 1.25, arenaZ - 16);
 
-      const throneSeat = new THREE.Mesh(
-        new THREE.BoxGeometry(4.5, 2.2, 3.2),
-        new THREE.MeshStandardMaterial({ color: 0xffbe0b, metalness: 0.7, roughness: 0.25 })
+      const shrineRing = new THREE.Mesh(
+        new THREE.TorusGeometry(3.2, 0.2, 16, 36),
+        new THREE.MeshBasicMaterial({ color: 0xffd60a })
       );
-      throneSeat.position.y = 1.1;
-      throneGroup.add(throneSeat);
+      shrineRing.position.set(0, 3.8, -1.0);
+      shrineGroup.add(shrineRing);
+      levelGroup.add(shrineGroup);
 
-      const throneBack = new THREE.Mesh(
-        new THREE.BoxGeometry(4.8, 7.5, 0.8),
-        new THREE.MeshStandardMaterial({ color: 0xffd60a, metalness: 0.8, roughness: 0.2 })
-      );
-      throneBack.position.set(0, 3.75, -1.2);
-      throneGroup.add(throneBack);
-      levelGroup.add(throneGroup);
-
-      thronePedestal = new THREE.Mesh(
+      shrinePedestal = new THREE.Mesh(
         new THREE.CylinderGeometry(1.4, 1.8, 1.5, 16),
         new THREE.MeshStandardMaterial({ color: 0x00ffff, emissive: 0x0088aa, emissiveIntensity: 0.4 })
       );
-      thronePedestal.position.set(cx, cy + 2.0, arenaZ - 9);
-      levelGroup.add(thronePedestal);
+      shrinePedestal.position.set(cx, cy + 2.0, arenaZ - 9);
+      levelGroup.add(shrinePedestal);
 
-      throneSwordMesh = createSword(CHOSEN_ONE_SWORD);
-      throneSwordMesh.position.set(cx, cy + 3.6, arenaZ - 9);
-      throneSwordMesh.rotation.z = Math.PI;
-      levelGroup.add(throneSwordMesh);
+      shrinePetMesh = createPetModel(CHOSEN_SOVEREIGN_PET);
+      shrinePetMesh.position.set(cx, cy + 3.4, arenaZ - 9);
+      levelGroup.add(shrinePetMesh);
 
       const bossRig = createStickman(0xff0a37, "SOVEREIGN HYPER-TITAN", "#ffd60a");
       bossRig.group.scale.set(2.8, 2.8, 2.8);
@@ -1772,7 +2157,7 @@
 
       bossHud.classList.remove("hidden");
       bossHpFill.style.width = "100%";
-      bossSubtext.textContent = "APPROACH THE THRONE TO CLAIM THE SWORD OF THE CHOSEN ONE!";
+      bossSubtext.textContent = "APPROACH THE SHRINE TO ADOPT THE CHOSEN SOVEREIGN PET!";
     } else {
       addPlatform(cx, cy, cz, 16, 2, 16, "goal", worldCfg);
     }
@@ -1836,7 +2221,7 @@
     keys[e.code] = true;
     if (!started && (e.code === "Enter" || e.code === "Space")) startGame();
     if (started && e.code === "Space") handleJump();
-    if (started && e.code === "KeyF") performSwordSlash();
+    if (started && e.code === "KeyF") performPetPulse();
     if (started && e.code === "KeyR") respawn();
     if (e.code === "KeyL") openOnlineTab("lb");
     if (e.code === "KeyM") openOnlineTab("mp");
@@ -1873,67 +2258,57 @@
   window.addEventListener("mouseup", (e) => {
     if (isMouseDragging && e.button === 0) {
       const dragDist = Math.hypot(e.clientX - mouseDownX, e.clientY - mouseDownY);
-      if (dragDist < 6 && swordTierWorld > 0) {
-        performSwordSlash();
+      if (dragDist < 6 && activePetWorld > 0) {
+        performPetPulse();
       }
     }
     isMouseDragging = false;
   });
 
   function handleJump() {
+    const pet = getPetSpec(activePetWorld, hasChosenPet);
     if (player.ground || player.coyoteTimer > 0) {
-      player.vy = 0.49;
+      player.vy = 0.49 * pet.jumpMult;
       player.ground = false;
       player.coyoteTimer = 0;
-      player.jumpsLeft = 1;
+      player.jumpsLeft = pet.maxJumps - 1;
       playTone(260, "sine", 0.14, 520);
     } else if (player.jumpsLeft > 0) {
-      player.vy = 0.45;
-      player.jumpsLeft = 0;
+      player.vy = 0.45 * pet.jumpMult;
+      player.jumpsLeft--;
       levelStats.doubleJumps++;
       playTone(380, "triangle", 0.16, 720);
     }
   }
 
-  function spawnSlashArc(spec) {
-    const arcRadius = Math.max(1.8, spec.reach * 0.55);
-    const arcGeo = new THREE.RingGeometry(arcRadius * 0.65, arcRadius, 24, 1, -Math.PI * 0.35, Math.PI * 0.7);
-    const arcMat = new THREE.MeshBasicMaterial({
-      color: spec.guard,
+  function spawnPetPulseRing(spec) {
+    const ringGeo = new THREE.RingGeometry(0.8, 1.35, 32);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: spec.color,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.92,
     });
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.rotation.x = -Math.PI / 2;
+    ringMesh.position.set(player.x, player.y - player.height + 0.25, player.z);
+    levelGroup.add(ringMesh);
 
-    const arcMesh = new THREE.Mesh(arcGeo, arcMat);
-    const facing = playerRig.group.rotation.y;
-
-    arcMesh.position.set(
-      player.x - Math.sin(facing) * 1.4,
-      player.y - 0.9,
-      player.z - Math.cos(facing) * 1.4
-    );
-
-    arcMesh.rotation.x = -Math.PI / 2 + 0.25;
-    arcMesh.rotation.z = -facing + Math.PI / 2;
-
-    levelGroup.add(arcMesh);
-    slashArcs.push({
-      mesh: arcMesh,
-      mat: arcMat,
-      dirX: -Math.sin(facing),
-      dirZ: -Math.cos(facing),
-      life: 14,
-      maxLife: 14,
+    pulseRings.push({
+      mesh: ringMesh,
+      mat: ringMat,
+      maxRadius: spec.pulseReach,
+      life: 16,
+      maxLife: 16,
     });
   }
 
-  function performSwordSlash() {
-    if (swordTierWorld <= 0 || swordSwingTimer > 0) return;
-    const spec = getSwordSpec(swordTierWorld, hasChosenSword);
-    swordSwingTimer = spec.cooldown;
-    spawnSlashArc(spec);
-    playTone(540 + swordTierWorld * 35, "sawtooth", 0.16, 180);
+  function performPetPulse() {
+    if (activePetWorld <= 0 || petPulseTimer > 0) return;
+    const spec = getPetSpec(activePetWorld, hasChosenPet);
+    petPulseTimer = spec.pulseCooldown;
+    spawnPetPulseRing(spec);
+    playTone(520 + activePetWorld * 35, "sine", 0.2, 220);
 
     for (const enemy of enemies) {
       if (enemy.defeated) continue;
@@ -1941,12 +2316,12 @@
         player.x - enemy.rig.group.position.x,
         player.z - enemy.rig.group.position.z
       );
-      if (d < spec.reach) {
+      if (d < spec.pulseReach) {
         enemy.defeated = true;
         enemy.rig.group.visible = false;
         levelStats.stomps++;
         playTone(520, "square", 0.18, 920);
-        showToast(`SENTINEL SLAIN WITH ${spec.name}`, "#00ff88");
+        showToast(`${spec.name} PULSE DEFEATED SENTINEL!`, "#00ff88");
       }
     }
 
@@ -1955,12 +2330,12 @@
         player.x - finalBoss.rig.group.position.x,
         player.z - finalBoss.rig.group.position.z
       );
-      if (dist < spec.reach) {
-        const dmg = hasChosenSword ? 20 : 10;
+      if (dist < spec.pulseReach) {
+        const dmg = hasChosenPet ? 20 : 10;
         finalBoss.hp = Math.max(0, finalBoss.hp - dmg);
         bossHpFill.style.width = `${(finalBoss.hp / finalBoss.maxHp) * 100}%`;
         playTone(220, "square", 0.22, 90);
-        showToast(`DIRECT HIT! TITAN HP: ${finalBoss.hp}%`, "#ffd60a");
+        showToast(`PET PULSE HIT! TITAN HP: ${finalBoss.hp}%`, "#ffd60a");
 
         const pushAngle = Math.atan2(
           player.x - finalBoss.rig.group.position.x,
@@ -1995,6 +2370,9 @@
     player.vx = 0;
     player.vy = 0;
     player.vz = 0;
+    petPos.x = player.x + 1.2;
+    petPos.y = player.y - 0.5;
+    petPos.z = player.z + 1.2;
     playTone(180, "sawtooth", 0.25, 60);
     if (reason) showToast(reason, "#ff2244");
   }
@@ -2079,7 +2457,7 @@
   if (btnAttack) {
     btnAttack.addEventListener("touchstart", (e) => {
       e.preventDefault();
-      performSwordSlash();
+      performPetPulse();
     });
   }
   btnJump.addEventListener("touchstart", (e) => {
@@ -2101,11 +2479,11 @@
       mpSession && mpSession.roomCode
         ? `ROOM ${mpSession.roomCode} (${Object.keys(mpSession.roomData?.players || {}).length} ONLINE)`
         : "MODE: SOLO";
-    const swordLabel =
-      swordTierWorld > 0 ? getSwordSpec(swordTierWorld, hasChosenSword).name : "NONE (VISIT THRONE)";
+    const pet = getPetSpec(activePetWorld, hasChosenPet);
 
     hudChapter.textContent = `WORLD ${currentWorld}/10 - LEVEL ${currentLevel}/100 - ${accountData.name}`;
-    hudStats.textContent = `TIME: ${levelStats.elapsed.toFixed(1)}s | SWORD: ${swordLabel}`;
+    hudStats.textContent = `TIME: ${levelStats.elapsed.toFixed(1)}s | PET: ${pet.name}`;
+    if (hudPerks) hudPerks.textContent = `PERK: ${pet.perkText}`;
     hudBeacons.textContent = `BEACONS: ${activeCP} / ${checkpoints.length} | ${modeLabel}`;
 
     missionList.innerHTML = missions
@@ -2207,9 +2585,10 @@
 
     if (!started) return;
 
+    const pet = getPetSpec(activePetWorld, hasChosenPet);
     const isSprinting = keys.ShiftLeft || keys.ShiftRight || touchInput.sprint;
-    const accel = isSprinting ? 0.055 : 0.038;
-    const maxSpeed = isSprinting ? 0.42 : 0.28;
+    const baseAccel = isSprinting ? 0.055 * pet.sprintMult : 0.038 * pet.speedMult;
+    const maxSpeed = isSprinting ? 0.42 * pet.sprintMult : 0.28 * pet.speedMult;
 
     let forward = touchInput.moveY;
     let strafe = touchInput.moveX;
@@ -2225,8 +2604,8 @@
     }
 
     if (forward !== 0 || strafe !== 0) {
-      player.vx += (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * accel;
-      player.vz += (-Math.cos(yaw) * forward - Math.sin(yaw) * strafe) * accel;
+      player.vx += (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * baseAccel;
+      player.vz += (-Math.cos(yaw) * forward - Math.sin(yaw) * strafe) * baseAccel;
     }
 
     const friction = player.ground ? 0.84 : 0.92;
@@ -2239,13 +2618,14 @@
       player.vz = (player.vz / horizSpeed) * maxSpeed;
     }
 
-    player.vy -= 0.022;
+    const gravity = player.vy < 0 ? 0.022 * pet.glideGravity : 0.022;
+    player.vy -= gravity;
     player.x += player.vx;
     player.y += player.vy;
     player.z += player.vz;
 
     if (player.ground) {
-      player.coyoteTimer = 8;
+      player.coyoteTimer = 8 + pet.coyoteBonus;
     } else if (player.coyoteTimer > 0) {
       player.coyoteTimer--;
     }
@@ -2265,16 +2645,16 @@
         player.y = topY + player.height;
         player.vy = 0;
         player.ground = true;
-        player.jumpsLeft = 2;
+        player.jumpsLeft = pet.maxJumps;
 
         player.x += p.dx;
         player.y += p.dy;
         player.z += p.dz;
 
         if (p.type === "bounce") {
-          player.vy = 0.94;
+          player.vy = 0.94 * pet.bounceMult;
           player.ground = false;
-          player.jumpsLeft = 1;
+          player.jumpsLeft = pet.maxJumps - 1;
           playTone(300, "sine", 0.28, 900);
         }
       } else if (player.y > bottomY && feetY < topY - 0.35) {
@@ -2304,11 +2684,11 @@
       const enemyTopY = ey + 2.3;
 
       if (horizDist < enemyHitRadius && feetY < enemyTopY + 0.35 && player.y > ey) {
-        if ((player.vy < 0 && feetY >= ey + 1.15) || swordSwingTimer > 0) {
+        if ((player.vy < 0 && feetY >= ey + 1.15) || petPulseTimer > 0) {
           enemy.defeated = true;
           enemy.rig.group.visible = false;
           if (player.vy < 0) player.vy = 0.56;
-          player.jumpsLeft = 2;
+          player.jumpsLeft = pet.maxJumps;
           levelStats.stomps++;
           playTone(520, "square", 0.18, 920);
           showToast("RED SENTINEL DEFEATED", "#00ff88");
@@ -2320,7 +2700,7 @@
     }
 
     for (const cp of checkpoints) {
-      if (!cp.activated && Math.hypot(player.x - cp.x, player.y - cp.y, player.z - cp.z) < 5.0) {
+      if (!cp.activated && Math.hypot(player.x - cp.x, player.y - cp.y, player.z - cp.z) < pet.beaconRange) {
         cp.activated = true;
         cp.ring.material.color.setHex(0x00ff88);
         spawnPoint.x = cp.x;
@@ -2331,25 +2711,25 @@
       }
     }
 
-    // Throne Sword Pickup (Level 1 World Upgrades & World 10 Level 100 Chosen One Blade)
-    if (throneSwordMesh && throneSwordMesh.visible) {
-      throneSwordMesh.rotation.y += 0.03;
-      const distToThrone = Math.hypot(
-        player.x - throneSwordMesh.position.x,
-        player.z - throneSwordMesh.position.z
+    // Companion Pet Shrine Pickup (Level 1 World Pets & World 10 Level 100 Chosen Sovereign)
+    if (shrinePetMesh && shrinePetMesh.visible) {
+      shrinePetMesh.rotation.y += 0.03;
+      const distToShrine = Math.hypot(
+        player.x - shrinePetMesh.position.x,
+        player.z - shrinePetMesh.position.z
       );
-      if (distToThrone < 4.5) {
-        throneSwordMesh.visible = false;
-        const isBossThrone = currentWorld === 10 && currentLevel === 100;
-        equipPlayerSword(currentWorld, isBossThrone);
-        const spec = getSwordSpec(currentWorld, isBossThrone);
+      if (distToShrine < 4.5) {
+        shrinePetMesh.visible = false;
+        const isBossShrine = currentWorld === 10 && currentLevel === 100;
+        equipCompanionPet(currentWorld, isBossShrine);
+        const adopted = getPetSpec(currentWorld, isBossShrine);
 
         playTone(440, "sine", 0.5, 880);
-        if (isBossThrone) {
-          bossSubtext.textContent = "THE THRONE SAYS: YOU ARE THE CHOSEN ONE! PRESS [F] OR CLICK TO SLASH!";
-          showToast("THE THRONE SAYS: YOU ARE THE CHOSEN ONE!", "#00ffff");
+        if (isBossShrine) {
+          bossSubtext.textContent = "CHOSEN SOVEREIGN ADOPTED! PRESS [F] OR CLICK TO PULSE!";
+          showToast("ADOPTED CHOSEN SOVEREIGN! (2X BOSS PULSE)", "#00ffff");
         } else {
-          showToast(`THRONE UPGRADE: ${spec.name} EQUIPPED!`, "#00ff88");
+          showToast(`ADOPTED ${adopted.name}: ${adopted.perkText}`, "#00ff88");
         }
       }
     }
@@ -2371,7 +2751,7 @@
         animateStickman(finalBoss.rig, finalBoss.phase, false, true);
       }
 
-      if (distToPlayer < 3.4 && swordSwingTimer <= 0) {
+      if (distToPlayer < 3.4 && petPulseTimer <= 0) {
         respawn("CRUSHED BY THE HYPER-TITAN!");
       }
 
@@ -2419,20 +2799,20 @@
       }
     }
 
-    // Glowing Crescent Slash Arc Animation
-    for (let i = slashArcs.length - 1; i >= 0; i--) {
-      const arc = slashArcs[i];
-      arc.life--;
-      arc.mesh.position.x += arc.dirX * 0.16;
-      arc.mesh.position.z += arc.dirZ * 0.16;
-      arc.mesh.scale.multiplyScalar(1.03);
-      arc.mat.opacity = Math.max(0, (arc.life / arc.maxLife) * 0.9);
+    // Expanding Pet Pulse Ring Animation
+    for (let i = pulseRings.length - 1; i >= 0; i--) {
+      const pr = pulseRings[i];
+      pr.life--;
+      const progress = 1 - pr.life / pr.maxLife;
+      const scale = 1 + progress * (pr.maxRadius / 1.1);
+      pr.mesh.scale.set(scale, scale, 1);
+      pr.mat.opacity = Math.max(0, (pr.life / pr.maxLife) * 0.92);
 
-      if (arc.life <= 0) {
-        levelGroup.remove(arc.mesh);
-        arc.mesh.geometry.dispose();
-        arc.mat.dispose();
-        slashArcs.splice(i, 1);
+      if (pr.life <= 0) {
+        levelGroup.remove(pr.mesh);
+        pr.mesh.geometry.dispose();
+        pr.mat.dispose();
+        pulseRings.splice(i, 1);
       }
     }
 
@@ -2510,10 +2890,24 @@
     }
     animateStickman(playerRig, player.walkPhase, !player.ground, isMoving);
 
-    if (swordSwingTimer > 0) {
-      swordSwingTimer--;
-      const maxSwing = getSwordSpec(swordTierWorld, hasChosenSword).cooldown;
-      playerRig.rightArm.rotation.x = -2.2 + (maxSwing - swordSwingTimer) * (2.8 / maxSwing);
+    // Smoothly follow behind & beside the player with floating bob
+    if (activePetMesh) {
+      const facing = playerRig.group.rotation.y;
+      const targetPetX = player.x + Math.sin(facing) * 1.45 + Math.cos(facing) * 0.85;
+      const targetPetZ = player.z + Math.cos(facing) * 1.45 - Math.sin(facing) * 0.85;
+      petPos.bobPhase += isMoving ? 0.18 : 0.08;
+      const targetPetY = player.y - 0.85 + Math.sin(petPos.bobPhase) * 0.22;
+
+      petPos.x += (targetPetX - petPos.x) * 0.14;
+      petPos.y += (targetPetY - petPos.y) * 0.14;
+      petPos.z += (targetPetZ - petPos.z) * 0.14;
+
+      activePetMesh.position.set(petPos.x, petPos.y, petPos.z);
+      activePetMesh.rotation.y = facing;
+    }
+
+    if (petPulseTimer > 0) {
+      petPulseTimer--;
     }
 
     broadcastLocalPlayerState(now, isMoving);
