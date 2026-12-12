@@ -93,7 +93,7 @@ body {
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  padding: 72px 20px 42px;
+  padding: 72px 20px 36px;
   background: #0d051a;
   z-index: 20;
 }
@@ -107,6 +107,42 @@ body {
   object-position: center;
   z-index: -1;
   pointer-events: none;
+}
+
+.char-select-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 18px;
+  background: rgba(11, 6, 28, 0.85);
+  border: 1px solid rgba(0, 212, 255, 0.45);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.char-select-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #00d4ff;
+}
+
+.char-btn {
+  background: rgba(24, 14, 52, 0.85);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #c8e6ff;
+}
+
+.char-btn.active-char {
+  background: linear-gradient(135deg, rgba(0, 255, 136, 0.28), rgba(0, 212, 255, 0.35));
+  border-color: #00ff88;
+  color: #00ff88;
+  box-shadow: 0 0 14px rgba(0, 255, 136, 0.45);
 }
 
 .title-actions {
@@ -305,6 +341,13 @@ body {
   font-size: 0.85rem;
   color: #d8d4f2;
   margin-top: 4px;
+}
+
+#hudPerks {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #ffbe0b;
+  margin-top: 3px;
 }
 
 #hudControls {
@@ -644,7 +687,7 @@ select:focus {
 }
 
 /* =========================================================
-   HOW TO PLAY & SWORD GUIDE MODAL
+   HOW TO PLAY & COMPANION PET GUIDE MODAL
    ========================================================= */
 .guide-card {
   max-width: 640px;
