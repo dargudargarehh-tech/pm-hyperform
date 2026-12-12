@@ -27,13 +27,20 @@
     </div>
   </div>
 
-  <!-- Title Screen (Full Artwork Background + Bottom Action Bar) -->
+  <!-- Title Screen (Full Artwork Background + Character Select + Action Bar) -->
   <div id="titleScreen">
     <img
       id="titleBgImg"
       src="https://i.postimg.cc/3x314C3q/Neon-Parkour-Master-Hyperform.png"
       alt="Parkour Master: Hyperform Title Artwork"
     />
+
+    <div class="char-select-bar">
+      <span class="char-select-label">CHOOSE RUNNER:</span>
+      <button id="charStickmanBtn" class="btn btn-sm char-btn active-char" type="button">NEON STICKMAN</button>
+      <button id="charShaperBtn" class="btn btn-sm char-btn" type="button">SHAPER</button>
+    </div>
+
     <div class="title-actions">
       <button id="playBtn" class="btn btn-lg btn-primary" type="button">PLAY SOLO (OFFLINE)</button>
       <button id="howToPlayBtn" class="btn btn-lg btn-cyan" type="button">HOW TO PLAY</button>
@@ -45,9 +52,10 @@
   <!-- In-Game HUD -->
   <div id="hud">
     <div id="hudChapter">WORLD 1/10 - LEVEL 1/100</div>
-    <div id="hudStats">TIME: 0.0s | SWORD: NONE</div>
+    <div id="hudStats">TIME: 0.0s | PET: NONE</div>
+    <div id="hudPerks">PERK: BASE RUNNER STATS</div>
     <div id="hudBeacons">BEACONS: 0 / 0 | MODE: SOLO</div>
-    <div id="hudControls">WASD: Move &bull; Space: Jump &bull; Shift: Sprint &bull; F / Click: Slash &bull; R: Respawn</div>
+    <div id="hudControls">WASD: Move &bull; Space: Jump &bull; Shift: Sprint &bull; F / Click: Pet Pulse &bull; R: Respawn</div>
   </div>
 
   <!-- Final Boss Health Bar -->
@@ -56,7 +64,7 @@
     <div class="boss-bar-bg">
       <div id="bossHpFill"></div>
     </div>
-    <div id="bossSubtext">APPROACH THE THRONE TO CLAIM THE SWORD OF THE CHOSEN ONE!</div>
+    <div id="bossSubtext">APPROACH THE SHRINE TO ADOPT THE CHOSEN SOVEREIGN PET!</div>
   </div>
 
   <!-- Stage Missions Box -->
@@ -76,7 +84,7 @@
     <div id="joyBase">
       <div id="joyKnob"></div>
     </div>
-    <button id="btnAttack" class="touch-btn hidden" type="button">SLASH</button>
+    <button id="btnAttack" class="touch-btn hidden" type="button">PULSE</button>
     <button id="btnJump" class="touch-btn" type="button">JUMP</button>
     <button id="btnSprint" class="touch-btn" type="button">SPRINT</button>
   </div>
@@ -189,11 +197,11 @@
     </div>
   </div>
 
-  <!-- How To Play & Sword Guide Modal -->
+  <!-- How To Play & Companion Pet Guide Modal -->
   <div id="howToPlayModal" class="online-modal">
     <div class="auth-card guide-card">
       <div class="auth-header">
-        <span>HOW TO PLAY // RUNNER &amp; SWORD GUIDE</span>
+        <span>HOW TO PLAY // RUNNER &amp; PET GUIDE</span>
         <button id="closeGuideBtn" class="btn btn-icon" type="button">X</button>
       </div>
 
@@ -201,79 +209,76 @@
         <h3>CONTROLS</h3>
         <div class="guide-grid">
           <div><strong>Move:</strong> W A S D / Arrow Keys</div>
-          <div><strong>Jump / Double Jump:</strong> Space</div>
+          <div><strong>Jump / Double / Triple Jump:</strong> Space</div>
           <div><strong>Sprint:</strong> Shift</div>
-          <div><strong>Sword Slash:</strong> F or Left Click</div>
+          <div><strong>Pet Pulse Attack:</strong> F or Left Click</div>
           <div><strong>Look Around:</strong> Click &amp; Drag</div>
           <div><strong>Respawn at Beacon:</strong> R</div>
         </div>
       </div>
 
       <div class="guide-section">
-        <h3>GAMEPLAY &amp; TRIALS</h3>
+        <h3>GAMEPLAY &amp; CHARACTERS</h3>
         <ul class="guide-list">
+          <li><strong>Choose Your Runner:</strong> Pick <em>Neon Stickman</em> or <em>Shaper</em> (cyan halo, glowing eyes, and dark cloak) on the title screen.</li>
           <li><strong>10 Worlds &times; 100 Levels:</strong> Reach the spinning Goal Orb to advance.</li>
-          <li><strong>Checkpoints &amp; Pads:</strong> Pass through Cyan Rings to save your respawn point; hit Gold Pads for high launches.</li>
-          <li><strong>Red Sentinels:</strong> Slash them with your sword or stomp directly on their heads from above.</li>
-          <li><strong>3 Stage Trials:</strong> Complete speed, zero-fall, and sentinel challenges to boost your leaderboard rank.</li>
+          <li><strong>Red Sentinels:</strong> Unleash your Pet Pulse (<code>F</code> / Click) or stomp directly on their heads from above.</li>
         </ul>
       </div>
 
       <div class="guide-section">
-        <h3>THRONE SWORD GUIDE</h3>
-        <p class="guide-note">Turn around behind your spawn on <strong>Level 1 of every world</strong> to claim that realm's upgraded blade:</p>
+        <h3>COMPANION PETS &amp; BENEFITS</h3>
+        <p class="guide-note">Walk up to the <strong>Pet Shrine behind your spawn on Level 1 of every world</strong> to adopt that realm's companion:</p>
         <div class="sword-tier-list">
-          <div><span>W1:</span> Ashen Initiate Blade (4.2m)</div>
-          <div><span>W2:</span> Hydro-Pulse Saber (4.5m)</div>
-          <div><span>W3:</span> Venom-Fang Katana (4.8m)</div>
-          <div><span>W4:</span> Glacial Frostbrand (5.1m)</div>
-          <div><span>W5:</span> Solar Flare Claymore (5.4m)</div>
-          <div><span>W6:</span> Synthwave Laser-Edge (5.7m)</div>
-          <div><span>W7:</span> Obsidian Eclipse Blade (6.0m)</div>
-          <div><span>W8:</span> Jade Sky-Temple Reaver (6.3m)</div>
-          <div><span>W9:</span> Crimson Nexus Halberd (6.6m)</div>
-          <div><span>W10:</span> Aetherium Starlight Blade (7.0m)</div>
-          <div class="chosen-tier"><span>W10 L100:</span> Blade of the Chosen One (7.8m &mdash; 2&times; Boss Damage)</div>
+          <div><span>W1 Chikorita:</span> +12% Speed &amp; Wide Beacon Magnet</div>
+          <div><span>W2 Diggy (Calcite):</span> +15% Jump &amp; Extended Coyote Time</div>
+          <div><span>W3 Shaper Mini:</span> +18% Sprint Speed &amp; +15% Jump</div>
+          <div><span>W4 Frostlet:</span> Triple Jump &amp; +22% Air Control</div>
+          <div><span>W5 Solis:</span> +20% Speed &amp; +20% Bounce Pad Boost</div>
+          <div><span>W6 Synth-Bit:</span> +25% Sprint &amp; Wide Pulse Radius</div>
+          <div><span>W7 Umbra:</span> Triple Jump &amp; +25% Speed</div>
+          <div><span>W8 Jade Wyrmling:</span> +28% Jump &amp; Feather Glide</div>
+          <div><span>W9 Crimson Spark:</span> +30% Speed &amp; Fast Pulse Cooldown</div>
+          <div><span>W10 Aetherion:</span> +32% Speed, +25% Jump &amp; Triple Jump</div>
+          <div class="chosen-tier"><span>W10 L100 Chosen Sovereign:</span> +40% Speed, +30% Jump, Triple Jump &amp; 2&times; Boss Pulse</div>
         </div>
       </div>
     </div>
   </div>
 
- <!-- In-Game Patch Notes Modal -->
-<div id="patchNotesModal" class="online-modal">
-  <div class="auth-card guide-card">
-    <div class="auth-header">
-      <span>PATCH NOTES // WHAT'S NEW</span>
-      <button id="closePatchBtn" class="btn btn-icon" type="button">X</button>
-    </div>
+  <!-- In-Game Patch Notes Modal -->
+  <div id="patchNotesModal" class="online-modal">
+    <div class="auth-card guide-card">
+      <div class="auth-header">
+        <span>PATCH NOTES // WHAT'S NEW</span>
+        <button id="closePatchBtn" class="btn btn-icon" type="button">X</button>
+      </div>
 
-    <div class="guide-section">
-      <h3>V1.2 &mdash; THRONE SWORDS &amp; SLASH UPDATE</h3>
-      <ul class="guide-list">
-        <li><strong>10 World Throne Swords:</strong> Visit the Throne behind your spawn on Level 1 of every world to claim a stronger, longer blade.</li>
-        <li><strong>Glowing Crescent Slash Arcs:</strong> Swinging your sword now unleashes a colored energy arc matched to your equipped blade.</li>
-        <li><strong>Forward Blade Alignment:</strong> Fixed equipped sword orientation so blades point forward toward enemies.</li>
-        <li><strong>How to Play &amp; Patch Notes:</strong> Added in-game guides and changelog modals right on the title screen.</li>
-      </ul>
-    </div>
+      <div class="guide-section">
+        <h3>V1.3 &mdash; COMPANION PETS &amp; SHAPER UPDATE</h3>
+        <ul class="guide-list">
+          <li><strong>Playable Character Select:</strong> Choose between <em>Neon Stickman</em> and <em>Shaper</em> (cyan halo, dark orb face with cyan eyes, dark cloak, and cyan legs) on the title screen.</li>
+          <li><strong>Swords Replaced with Following Pets:</strong> Adopt 10 unique 3D pets—including <em>Chikorita</em>, <em>Diggy</em> (cloudy transparent calcite parallelogram), and <em>Shaper Mini</em>—that follow behind you with unique movement buffs.</li>
+          <li><strong>Pet Pulse Shockwave:</strong> Press <code>F</code> or Left Click with a pet equipped to emit a radial energy pulse against sentinels and the Final Boss.</li>
+        </ul>
+      </div>
 
-    <div class="guide-section">
-      <h3>V1.1 &mdash; 1,000 LEVELS &amp; FINAL BOSS</h3>
-      <ul class="guide-list">
-        <li><strong>10 Worlds &times; 100 Levels:</strong> Expanded the campaign to 1,000 stages with unique skies, fog, and platforms.</li>
-        <li><strong>World 10 Level 100 Showdown:</strong> Claim the <em>Blade of the Chosen One</em> and defeat the <em>Sovereign Hyper-Titan</em>.</li>
-      </ul>
-    </div>
+      <div class="guide-section">
+        <h3>V1.2 &mdash; TITLE ARTWORK &amp; IN-GAME GUIDES</h3>
+        <ul class="guide-list">
+          <li><strong>Parkour Master: Hyperform Rebrand:</strong> Updated title artwork, toolbar branding, and in-game How to Play / Patch Notes modals.</li>
+        </ul>
+      </div>
 
-    <div class="guide-section">
-      <h3>V1.0 &mdash; ONLINE MULTIPLAYER &amp; CLOUD SAVES</h3>
-      <ul class="guide-list">
-        <li><strong>2&ndash;8 Player Rooms:</strong> Host or join live multiplayer lobbies with 6-character room codes.</li>
-        <li><strong>Cloud Saves &amp; Global Leaderboard:</strong> Sync progress and compete on stage trials.</li>
-      </ul>
+      <div class="guide-section">
+        <h3>V1.1 &mdash; 1,000 LEVELS &amp; FINAL BOSS</h3>
+        <ul class="guide-list">
+          <li><strong>10 Worlds &times; 100 Levels:</strong> 1,000 procedural parkour stages culminating in the <em>Sovereign Hyper-Titan</em> boss fight.</li>
+        </ul>
+      </div>
     </div>
   </div>
-</div>
+
   <!-- Three.js & Firebase SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
