@@ -37,6 +37,7 @@
     <div class="title-actions">
       <button id="playBtn" class="btn btn-lg btn-primary" type="button">PLAY SOLO (OFFLINE)</button>
       <button id="howToPlayBtn" class="btn btn-lg btn-cyan" type="button">HOW TO PLAY</button>
+      <button id="patchNotesBtn" class="btn btn-lg btn-gold" type="button">PATCH NOTES</button>
       <button id="resetBtn" class="btn btn-lg btn-danger hidden" type="button">RESET SAVED RUN</button>
     </div>
   </div>
@@ -238,6 +239,41 @@
     </div>
   </div>
 
+ <!-- In-Game Patch Notes Modal -->
+<div id="patchNotesModal" class="online-modal">
+  <div class="auth-card guide-card">
+    <div class="auth-header">
+      <span>PATCH NOTES // WHAT'S NEW</span>
+      <button id="closePatchBtn" class="btn btn-icon" type="button">X</button>
+    </div>
+
+    <div class="guide-section">
+      <h3>V1.2 &mdash; THRONE SWORDS &amp; SLASH UPDATE</h3>
+      <ul class="guide-list">
+        <li><strong>10 World Throne Swords:</strong> Visit the Throne behind your spawn on Level 1 of every world to claim a stronger, longer blade.</li>
+        <li><strong>Glowing Crescent Slash Arcs:</strong> Swinging your sword now unleashes a colored energy arc matched to your equipped blade.</li>
+        <li><strong>Forward Blade Alignment:</strong> Fixed equipped sword orientation so blades point forward toward enemies.</li>
+        <li><strong>How to Play &amp; Patch Notes:</strong> Added in-game guides and changelog modals right on the title screen.</li>
+      </ul>
+    </div>
+
+    <div class="guide-section">
+      <h3>V1.1 &mdash; 1,000 LEVELS &amp; FINAL BOSS</h3>
+      <ul class="guide-list">
+        <li><strong>10 Worlds &times; 100 Levels:</strong> Expanded the campaign to 1,000 stages with unique skies, fog, and platforms.</li>
+        <li><strong>World 10 Level 100 Showdown:</strong> Claim the <em>Blade of the Chosen One</em> and defeat the <em>Sovereign Hyper-Titan</em>.</li>
+      </ul>
+    </div>
+
+    <div class="guide-section">
+      <h3>V1.0 &mdash; ONLINE MULTIPLAYER &amp; CLOUD SAVES</h3>
+      <ul class="guide-list">
+        <li><strong>2&ndash;8 Player Rooms:</strong> Host or join live multiplayer lobbies with 6-character room codes.</li>
+        <li><strong>Cloud Saves &amp; Global Leaderboard:</strong> Sync progress and compete on stage trials.</li>
+      </ul>
+    </div>
+  </div>
+</div>
   <!-- Three.js & Firebase SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
