@@ -557,6 +557,7 @@
   const titleScreen = document.getElementById("titleScreen");
   const playBtn = document.getElementById("playBtn");
   const howToPlayBtn = document.getElementById("howToPlayBtn");
+  const patchNotesBtn = document.getElementById("patchNotesBtn");
   const resetBtn = document.getElementById("resetBtn");
 
   /* Top Toolbar Tab Buttons */
@@ -567,9 +568,11 @@
   const accountStatusText = document.getElementById("accountStatusText");
   const signOutBtn = document.getElementById("signOutBtn");
 
-  /* How To Play Modal References */
+  /* How To Play & Patch Notes Modal References */
   const howToPlayModal = document.getElementById("howToPlayModal");
   const closeGuideBtn = document.getElementById("closeGuideBtn");
+  const patchNotesModal = document.getElementById("patchNotesModal");
+  const closePatchBtn = document.getElementById("closePatchBtn");
 
   /* Leaderboard Modal References */
   const leaderboardBox = document.getElementById("leaderboardBox");
@@ -644,6 +647,7 @@
     if (mpModal) mpModal.style.display = "none";
     if (leaderboardBox) leaderboardBox.style.display = "none";
     if (howToPlayModal) howToPlayModal.style.display = "none";
+    if (patchNotesModal) patchNotesModal.style.display = "none";
     if (tabAccountBtn) tabAccountBtn.classList.remove("active-tab");
     if (tabMpBtn) tabMpBtn.classList.remove("active-tab");
     if (tabLbBtn) tabLbBtn.classList.remove("active-tab");
@@ -654,13 +658,16 @@
       (tabName === "account" && authModal.style.display === "flex") ||
       (tabName === "mp" && mpModal.style.display === "flex") ||
       (tabName === "lb" && leaderboardBox.style.display === "flex") ||
-      (tabName === "guide" && howToPlayModal && howToPlayModal.style.display === "flex");
+      (tabName === "guide" && howToPlayModal && howToPlayModal.style.display === "flex") ||
+      (tabName === "patch" && patchNotesModal && patchNotesModal.style.display === "flex");
 
     closeAllOnlineTabs();
     if (alreadyOpen) return;
 
     if (tabName === "guide" && howToPlayModal) {
       howToPlayModal.style.display = "flex";
+    } else if (tabName === "patch" && patchNotesModal) {
+      patchNotesModal.style.display = "flex";
     } else if (tabName === "account") {
       refreshAccountModalView("login");
       authModal.style.display = "flex";
@@ -693,6 +700,8 @@
 
   if (howToPlayBtn) howToPlayBtn.onclick = () => openOnlineTab("guide");
   if (closeGuideBtn) closeGuideBtn.onclick = closeAllOnlineTabs;
+  if (patchNotesBtn) patchNotesBtn.onclick = () => openOnlineTab("patch");
+  if (closePatchBtn) closePatchBtn.onclick = closeAllOnlineTabs;
   tabAccountBtn.onclick = () => openOnlineTab("account");
   tabMpBtn.onclick = () => openOnlineTab("mp");
   tabLbBtn.onclick = () => openOnlineTab("lb");
@@ -1818,7 +1827,8 @@
       authModal.style.display === "flex" ||
       mpModal.style.display === "flex" ||
       leaderboardBox.style.display === "flex" ||
-      (howToPlayModal && howToPlayModal.style.display === "flex")
+      (howToPlayModal && howToPlayModal.style.display === "flex") ||
+      (patchNotesModal && patchNotesModal.style.display === "flex")
     ) {
       if (e.code === "Escape") closeAllOnlineTabs();
       return;
