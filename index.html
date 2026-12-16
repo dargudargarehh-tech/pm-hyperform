@@ -255,6 +255,15 @@
         <button id="closePatchBtn" class="btn btn-icon" type="button">X</button>
       </div>
       <div class="guide-section">
+        <h3>V1.6 &mdash; MOBILE MULTIPLAYER RECONNECT &amp; DATABASE HARDENING</h3>
+        <ul class="guide-list">
+          <li><strong>Mobile Network Auto-Reconnect:</strong> Added live connection monitoring so mobile browsers automatically re-register their presence and re-sync player coordinates after switching tabs or recovering from brief network drops.</li>
+          <li><strong>Firebase Security &amp; Schema Validation:</strong> Upgraded Realtime Database rules with strict validation across accounts, leaderboards, and multiplayer rooms, plus indexed public room queries for faster Quick Join matchmaking.</li>
+          <li><strong>Live Sync Diagnostics:</strong> Added real-time sync error alerts so connection or permission issues are surfaced immediately in-game instead of failing silently.</li>
+        </ul>
+      </div>
+      
+      <div class="guide-section">
         <h3>V1.5 &mdash; MULTIPLAYER ROOM &amp; VISIBILITY FIXES</h3>
         <ul class="guide-list">
           <li><strong>Co-Op Stage Sync:</strong> Joining or quick-joining a multiplayer room now automatically syncs everyone onto the host's active World and Level instead of leaving players isolated on different stages.</li>
