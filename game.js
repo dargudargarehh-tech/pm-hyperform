@@ -562,7 +562,7 @@
       } catch (_) {}
     }
 
-    async createRoom(inputSettings = {}, playerName = "RUNNER", charType = "stickman") {
+    async createRoom(inputSettings = {}, playerName = "RUNNER", charType = "stickman", world = 1, level = 1) {
       try {
         const user = this._requireUser();
         await this.leaveRoom();
@@ -574,15 +574,17 @@
           hostId: user.uid,
           protocol: this.protocol,
           settings: cleanSettings,
+          activeWorld: world,
+          activeLevel: level,
           createdAt: Date.now(),
           players: {
             [user.uid]: {
               name: String(playerName).slice(0, 16),
               charType,
-              world: 1,
-              level: 1,
+              world,
+              level,
               x: 0,
-              y: 0,
+              y: 0.85,
               z: 0,
               rotY: 0,
               airborne: false,
@@ -624,14 +626,17 @@
           throw new Error(`Room is full (${maxPlayers}/${maxPlayers}).`);
         }
 
+        const roomWorld = room.activeWorld || 1;
+        const roomLevel = room.activeLevel || 1;
+
         await roomRef.child(`players/${user.uid}`).set(
           json({
             name: String(playerName).slice(0, 16),
             charType,
-            world: 1,
-            level: 1,
+            world: roomWorld,
+            level: roomLevel,
             x: 0,
-            y: 0,
+            y: 0.85,
             z: 0,
             rotY: 0,
             airborne: false,
@@ -647,7 +652,7 @@
       }
     }
 
-    async quickJoin(playerName = "RUNNER", charType = "stickman") {
+    async quickJoin(playerName = "RUNNER", charType = "stickman", world = 1, level = 1) {
       try {
         this._requireUser();
         const snap = await this.db
@@ -661,7 +666,9 @@
           return await this.createRoom(
             { name: `${playerName}'s Room`, isPublic: true, maxPlayers: 4 },
             playerName,
-            charType
+            charType,
+            world,
+            level
           );
         }
 
@@ -682,7 +689,9 @@
         return await this.createRoom(
           { name: `${playerName}'s Room`, isPublic: true, maxPlayers: 4 },
           playerName,
-          charType
+          charType,
+          world,
+          level
         );
       } catch (err) {
         this.onError(err);
@@ -965,18 +974,20 @@
       const players = room.players || {};
       const entries = Object.entries(players);
       const maxP = room.settings?.maxPlayers || 4;
+      const roomW = room.activeWorld || 1;
+      const roomL = room.activeLevel || 1;
 
       tabMpBtn.textContent = `ROOM: ${room.code} (${entries.length}/${maxP})`;
       mpActiveRoomPanel.classList.remove("hidden");
       mpSetupPanel.classList.add("hidden");
       activeRoomCode.textContent = room.code;
       activeRoomCount.textContent = `(${entries.length} / ${maxP} PLAYERS)`;
-      mpRoomStatus.textContent = `Connected to "${room.settings?.name || "Multiplayer"}"`;
+      mpRoomStatus.textContent = `Connected to "${room.settings?.name || "Multiplayer"}" — Co-op Stage: W${roomW}-L${roomL}`;
 
       roomPlayerList.innerHTML = entries
         .map(
           ([uid, p]) =>
-            `<div>${p.name || "RUNNER"} — World ${p.world || 1}, Level ${p.level || 1}${uid === room.hostId ? " [HOST]" : ""}</div>`
+            `<div>${p.name || "RUNNER"} [${(p.charType || "stickman").toUpperCase()}] — World ${p.world || roomW}, Level ${p.level || roomL}${uid === room.hostId ? " [HOST]" : ""}</div>`
         )
         .join("");
     } else {
@@ -998,9 +1009,16 @@
           isPublic: mpIsPublic.checked,
         },
         accountData.name,
-        selectedCharacter
+        selectedCharacter,
+        currentWorld,
+        currentLevel
       );
       showToast(`ROOM ${code} CREATED`, "#00ff88");
+      if (!started) {
+        startGame();
+      } else {
+        broadcastLocalPlayerState(performance.now(), false, true);
+      }
     } catch (_) {}
   };
 
@@ -1010,6 +1028,11 @@
     try {
       const code = await mpSession.joinRoom(mpJoinCode.value, accountData.name, selectedCharacter);
       showToast(`JOINED ROOM ${code}`, "#00ff88");
+      if (!started) {
+        startGame();
+      } else {
+        broadcastLocalPlayerState(performance.now(), false, true);
+      }
     } catch (_) {}
   };
 
@@ -1017,8 +1040,13 @@
     if (!mpSession) return;
     mpError.textContent = "";
     try {
-      const code = await mpSession.quickJoin(accountData.name, selectedCharacter);
+      const code = await mpSession.quickJoin(accountData.name, selectedCharacter, currentWorld, currentLevel);
       showToast(`CONNECTED TO ROOM ${code}`, "#00ff88");
+      if (!started) {
+        startGame();
+      } else {
+        broadcastLocalPlayerState(performance.now(), false, true);
+      }
     } catch (_) {}
   };
 
@@ -1120,8 +1148,10 @@
           updatedAt: firebase.database.ServerValue.TIMESTAMP,
         });
       }
-      currentWorld = accountData.world;
-      currentLevel = accountData.level;
+      if (!mpSession || !mpSession.roomCode) {
+        currentWorld = accountData.world;
+        currentLevel = accountData.level;
+      }
       refreshAccountUI();
       refreshAccountModalView();
     } catch (err) {
@@ -1543,25 +1573,21 @@
     const pupilRedMat = new THREE.MeshBasicMaterial({ color: 0xff1e38 });
     const antennaBulbMat = new THREE.MeshBasicMaterial({ color: 0x00ff88 });
 
-    // Chunky boxy penguin torso
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.84, 1.15, 0.72), metalDarkMat);
     body.position.y = 0.95;
     body.castShadow = true;
     group.add(body);
 
-    // White steel belly plate with rivets
     const belly = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.85, 0.08), bellySteelMat);
     belly.position.set(0, 0.92, -0.36);
     group.add(belly);
 
-    // Slightly tilted boxy robot head
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.56, 0.62), metalDarkMat);
     head.position.set(0, 1.82, 0);
     head.rotation.z = 0.08;
     head.castShadow = true;
     group.add(head);
 
-    // Crooked springy antenna on top of head
     const antennaPivot = new THREE.Group();
     antennaPivot.position.set(0.08, 2.1, 0);
     antennaPivot.rotation.z = -0.32;
@@ -1575,7 +1601,6 @@
     antennaPivot.add(stalk, bulb);
     group.add(antennaPivot);
 
-    // Dumb mismatched googly LED eyes (one huge, one tiny & crooked)
     const bigEye = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 14), eyeWhiteMat);
     bigEye.rotation.x = Math.PI / 2;
     bigEye.position.set(-0.17, 1.9, -0.32);
@@ -1596,7 +1621,6 @@
     smallPupil.position.set(0.2, 1.79, -0.33);
     group.add(smallPupil);
 
-    // Big goofy wedge beak (upper + slightly open lower jaw)
     const upperBeak = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.38), orangeMetalMat);
     upperBeak.position.set(0, 1.72, -0.46);
     group.add(upperBeak);
@@ -1606,7 +1630,6 @@
     lowerBeak.rotation.x = 0.18;
     group.add(lowerBeak);
 
-    // Stubby robot flippers
     function makeFlipper(x, tiltZ) {
       const pivot = new THREE.Group();
       pivot.position.set(x, 1.42, 0);
@@ -1622,7 +1645,6 @@
     const leftArm = makeFlipper(-0.5, 0.25);
     const rightArm = makeFlipper(0.5, -0.25);
 
-    // Big goofy orange robot penguin feet
     function makePenguinFoot(x) {
       const pivot = new THREE.Group();
       pivot.position.set(x, 0.38, 0);
@@ -1673,7 +1695,6 @@
         rig.antenna.rotation.z = -0.32 + Math.sin(phase * 1.4) * 0.22;
       }
       if (isAirborne) {
-        // Flapping flippers wildly in mid-air
         rig.leftArm.rotation.z = 1.1 + Math.sin(phase * 2.5) * 0.35;
         rig.rightArm.rotation.z = -1.1 - Math.sin(phase * 2.5) * 0.35;
         rig.leftLeg.rotation.x = 0.4;
@@ -1728,6 +1749,10 @@
     playerRig = buildRunnerRig(selectedCharacter);
     playerRig.group.position.set(player.x, player.y - player.height, player.z);
     scene.add(playerRig.group);
+
+    if (mpSession && mpSession.roomCode && started) {
+      broadcastLocalPlayerState(performance.now(), false, true);
+    }
   }
 
   if (charStickmanBtn) charStickmanBtn.onclick = () => setSelectedCharacter("stickman");
@@ -1768,7 +1793,6 @@
       eyeR.position.set(0.16, 0.18, -0.36);
       petGroup.add(eyeR);
     } else if (spec.id === "diggy") {
-      // Parallelogram-shaped piece of cloudy transparent calcite
       const calciteMat = new THREE.MeshPhysicalMaterial({
         color: 0xeaf8ff,
         emissive: 0x66c2e0,
@@ -1863,7 +1887,7 @@
     }
   }
 
-  /* Render Room Peers in 3D Scene (Filtered by Same World & Level) */
+  /* Render Room Peers in 3D Scene (Synced Co-Op Stage) */
   const multiplayerGroup = new THREE.Group();
   scene.add(multiplayerGroup);
 
@@ -1871,19 +1895,33 @@
   let lastNetSyncTime = 0;
 
   function syncRemotePlayersFromRoom(room) {
+    if (room && room.activeWorld && room.activeLevel) {
+      if (room.activeWorld !== currentWorld || room.activeLevel !== currentLevel) {
+        currentWorld = room.activeWorld;
+        currentLevel = room.activeLevel;
+        if (started) {
+          buildStage(currentWorld, currentLevel);
+          showToast(`CO-OP STAGE: WORLD ${currentWorld} - LEVEL ${currentLevel}`, "#00d4ff");
+        }
+      }
+    }
+
     const activeIds = new Set();
     if (room && room.players && currentUser) {
       for (const [uid, val] of Object.entries(room.players)) {
         if (uid === currentUser.uid) continue;
         activeIds.add(uid);
 
+        const remoteCharType = val.charType || "stickman";
         let rp = remotePlayers.get(uid);
-        if (!rp) {
-          const rig = buildRunnerRig(val.charType || "stickman", val.name || "RUNNER");
+        if (!rp || rp.charType !== remoteCharType) {
+          if (rp) multiplayerGroup.remove(rp.rig.group);
+          const rig = buildRunnerRig(remoteCharType, val.name || "RUNNER");
           rig.group.position.set(val.x || 0, val.y || 0, val.z || 0);
           multiplayerGroup.add(rig.group);
           rp = {
             rig,
+            charType: remoteCharType,
             targetX: val.x || 0,
             targetY: val.y || 0,
             targetZ: val.z || 0,
@@ -1905,7 +1943,7 @@
           rp.world = val.world || 1;
           rp.level = val.level || 1;
         }
-        rp.rig.group.visible = rp.world === currentWorld && rp.level === currentLevel;
+        rp.rig.group.visible = true;
       }
     }
 
@@ -1917,9 +1955,9 @@
     }
   }
 
-  function broadcastLocalPlayerState(now, isMoving) {
+  function broadcastLocalPlayerState(now, isMoving, force = false) {
     if (!mpSession || !mpSession.roomCode || !started) return;
-    if (now - lastNetSyncTime < 75) return;
+    if (!force && now - lastNetSyncTime < 75) return;
     lastNetSyncTime = now;
 
     mpSession.syncPlayerState({
@@ -1940,9 +1978,9 @@
     remotePlayers.forEach((rp) => {
       if (!rp.rig.group.visible) return;
       const g = rp.rig.group;
-      g.position.x += (rp.targetX - g.position.x) * 0.22;
-      g.position.y += (rp.targetY - g.position.y) * 0.22;
-      g.position.z += (rp.targetZ - g.position.z) * 0.22;
+      g.position.x += (rp.targetX - g.position.x) * 0.25;
+      g.position.y += (rp.targetY - g.position.y) * 0.25;
+      g.position.z += (rp.targetZ - g.position.z) * 0.25;
       g.rotation.y = rp.targetRotY;
       if (rp.moving) rp.phase += 0.22;
       animateStickman(rp.rig, rp.phase, rp.airborne, rp.moving);
@@ -2334,6 +2372,9 @@
     if (mpSession && mpSession.roomData) {
       syncRemotePlayersFromRoom(mpSession.roomData);
     }
+    if (mpSession && mpSession.roomCode && started) {
+      broadcastLocalPlayerState(performance.now(), false, true);
+    }
 
     updateStoryBanner(worldCfg, lvl);
   }
@@ -2656,7 +2697,14 @@
     if (started) return;
     started = true;
     closeAllOnlineTabs();
+
+    if (mpSession && mpSession.roomData && mpSession.roomData.activeWorld && mpSession.roomData.activeLevel) {
+      currentWorld = mpSession.roomData.activeWorld;
+      currentLevel = mpSession.roomData.activeLevel;
+    }
+
     buildStage(currentWorld, currentLevel);
+    broadcastLocalPlayerState(performance.now(), false, true);
 
     titleScreen.style.display = "none";
     tabTitleBtn.classList.remove("hidden");
@@ -3021,6 +3069,14 @@
           const advancingWorld = nextWorld > currentWorld;
           currentWorld = nextWorld;
           currentLevel = nextLevel;
+          if (mpSession && mpSession.roomRef) {
+            mpSession.roomRef
+              .update({
+                activeWorld: currentWorld,
+                activeLevel: currentLevel,
+              })
+              .catch(() => {});
+          }
           buildStage(currentWorld, currentLevel);
           if (advancingWorld) {
             showToast(`ENTERING ${getWorldConfig(currentWorld).name}`, "#00ff88");
