@@ -545,6 +545,8 @@
       this.roomRef = null;
       this.playerRef = null;
       this._listener = null;
+      this._connRef = null;
+      this._connListener = null;
     }
 
     _requireUser() {
@@ -569,6 +571,7 @@
 
         const cleanSettings = settings(inputSettings);
         const code = randomCode(6);
+        const safeName = String(playerName || "RUNNER").slice(0, 16) || "RUNNER";
         const initialRoom = json({
           code,
           hostId: user.uid,
@@ -579,7 +582,7 @@
           createdAt: Date.now(),
           players: {
             [user.uid]: {
-              name: String(playerName).slice(0, 16),
+              name: safeName,
               charType,
               world,
               level,
@@ -628,10 +631,11 @@
 
         const roomWorld = room.activeWorld || 1;
         const roomLevel = room.activeLevel || 1;
+        const safeName = String(playerName || "RUNNER").slice(0, 16) || "RUNNER";
 
         await roomRef.child(`players/${user.uid}`).set(
           json({
-            name: String(playerName).slice(0, 16),
+            name: safeName,
             charType,
             world: roomWorld,
             level: roomLevel,
@@ -706,6 +710,17 @@
       this.playerRef = this.roomRef.child(`players/${uid}`);
       this.playerRef.onDisconnect().remove();
 
+      // Re-register onDisconnect and re-sync immediately when mobile browser reconnects
+      this._connRef = this.db.ref(".info/connected");
+      this._connListener = this._connRef.on("value", (snap) => {
+        if (snap.val() === true && this.playerRef) {
+          this.playerRef.onDisconnect().remove();
+          if (started) {
+            broadcastLocalPlayerState(performance.now(), false, true);
+          }
+        }
+      });
+
       this._listener = this.roomRef.on("value", (snap) => {
         if (!snap.exists()) {
           this.roomCode = null;
@@ -723,11 +738,17 @@
       if (!this.playerRef || !this.roomCode) return;
       try {
         await this.playerRef.set(json(state));
-      } catch (_) {}
+      } catch (err) {
+        console.warn("Multiplayer sync rejected:", err);
+        showToast(`SYNC ERROR: ${err.code || err.message}`, "#ff2244");
+      }
     }
 
     async leaveRoom() {
       const user = this.auth.currentUser;
+      if (this._connRef && this._connListener) {
+        this._connRef.off("value", this._connListener);
+      }
       if (this.roomRef && this._listener) {
         this.roomRef.off("value", this._listener);
       }
@@ -746,6 +767,8 @@
       this.roomRef = null;
       this.playerRef = null;
       this._listener = null;
+      this._connRef = null;
+      this._connListener = null;
       this._saveLocalSession(null);
       this.onChange(null);
     }
@@ -1961,7 +1984,7 @@
     lastNetSyncTime = now;
 
     mpSession.syncPlayerState({
-      name: accountData.name,
+      name: String(accountData.name || "RUNNER").slice(0, 16) || "RUNNER",
       charType: selectedCharacter,
       world: currentWorld,
       level: currentLevel,
