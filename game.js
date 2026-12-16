@@ -259,7 +259,7 @@
   }
 
   /* =====================================================================
-     10 WORLD COMPANION PETS + CHOSEN SOVEREIGN PET (WITH UNIQUE PERKS)
+     10 WORLD COMPANION PETS + CHOSEN SOVEREIGN + 5 BONUS COMPANION PETS
      ===================================================================== */
   const WORLD_PETS = [
     {
@@ -444,6 +444,185 @@
     },
   ];
 
+  // ============================================================
+  // HYPERFORM BONUS PETS
+  // Mewtwo, Mega Mewtwo X, Mega Mewtwo Y,
+  // Greninja, and Mega Greninja (Custom Fan-Made Variant)
+  // ============================================================
+  const BONUS_PETS = {
+    mewtwo: {
+      world: 11,
+      id: "mewtwo",
+      name: "MEWTWO",
+      type: "Psychic",
+      rarity: "Legendary",
+      unlock: "World 3 - Level 25",
+      perkText: "+25% Speed, +30% Jump & Extended Pulse",
+      color: 0xb58ad9,
+      accent: 0x7b42b5,
+      speedMult: 1.25,
+      sprintMult: 1.28,
+      jumpMult: 1.3,
+      maxJumps: 2,
+      coyoteBonus: 7,
+      beaconRange: 8,
+      bounceMult: 1.2,
+      glideGravity: 0.82,
+      pulseReach: 10,
+      pulseCooldown: 12,
+      specialAbility: "PSYCHIC PULSE",
+      visualEffect: "Purple expanding psychic energy ring",
+    },
+
+    mega_mewtwo_x: {
+      world: 12,
+      id: "mega_mewtwo_x",
+      name: "MEGA MEWTWO X",
+      type: "Psychic / Fighting",
+      rarity: "Mythical-tier",
+      unlock: "World 6 - Level 50",
+      perkText: "+35% Speed, Triple Jump & Mega Pulse",
+      color: 0x9b78db,
+      accent: 0x303080,
+      speedMult: 1.35,
+      sprintMult: 1.4,
+      jumpMult: 1.35,
+      maxJumps: 3,
+      coyoteBonus: 9,
+      beaconRange: 9,
+      bounceMult: 1.3,
+      glideGravity: 0.78,
+      pulseReach: 12,
+      pulseCooldown: 10,
+      specialAbility: "MEGA PSYCHIC BURST",
+      visualEffect: "Large purple-blue expanding energy wave",
+    },
+
+    mega_mewtwo_y: {
+      world: 13,
+      id: "mega_mewtwo_y",
+      name: "MEGA MEWTWO Y",
+      type: "Psychic",
+      rarity: "Mythical-tier",
+      unlock: "World 9 - Level 75",
+      perkText: "+30% Speed, +45% Jump & Cosmic Pulse",
+      color: 0xe6a2ff,
+      accent: 0xff42d0,
+      speedMult: 1.3,
+      sprintMult: 1.38,
+      jumpMult: 1.45,
+      maxJumps: 3,
+      coyoteBonus: 10,
+      beaconRange: 10,
+      bounceMult: 1.35,
+      glideGravity: 0.72,
+      pulseReach: 15,
+      pulseCooldown: 8,
+      specialAbility: "COSMIC PSYCHIC PULSE",
+      visualEffect: "Pink-purple cosmic energy explosion",
+    },
+
+    greninja: {
+      world: 14,
+      id: "greninja",
+      name: "GRENINJA",
+      type: "Water / Dark",
+      rarity: "Legendary",
+      unlock: "World 2 - Level 50",
+      perkText: "+28% Speed, Triple Jump & Water Shuriken",
+      color: 0x168bd2,
+      accent: 0xff3030,
+      speedMult: 1.28,
+      sprintMult: 1.32,
+      jumpMult: 1.35,
+      maxJumps: 3,
+      coyoteBonus: 8,
+      beaconRange: 9,
+      bounceMult: 1.25,
+      glideGravity: 0.78,
+      pulseReach: 12,
+      pulseCooldown: 11,
+      specialAbility: "WATER SHURIKEN",
+      visualEffect: "Spinning blue water shuriken",
+    },
+
+    mega_greninja: {
+      world: 15,
+      id: "mega_greninja",
+      name: "MEGA GRENINJA",
+      type: "Water / Dark",
+      rarity: "Mythical-tier",
+      unlock: "World 7 - Level 75",
+      perkText: "+45% Speed, +50% Jump & Mega Shuriken",
+      color: 0x164bba,
+      accent: 0xff1744,
+      speedMult: 1.45,
+      sprintMult: 1.5,
+      jumpMult: 1.5,
+      maxJumps: 3,
+      coyoteBonus: 12,
+      beaconRange: 12,
+      bounceMult: 1.5,
+      glideGravity: 0.65,
+      pulseReach: 17,
+      pulseCooldown: 7,
+      specialAbility: "MEGA WATER SHURIKEN",
+      visualEffect: "Large spinning blue-red energy shuriken",
+    },
+  };
+
+  // ============================================================
+  // PET MODEL DESIGN SPECIFICATIONS
+  // ============================================================
+  const BONUS_PET_MODEL_DESIGNS = {
+    mewtwo: {
+      body: "Purple humanoid psychic creature",
+      head: "Large smooth head with glowing eyes",
+      tail: "Long curved purple tail",
+      accessories: "Floating psychic energy orb",
+      aura: "Soft glowing purple aura",
+    },
+    mega_mewtwo_x: {
+      body: "Muscular humanoid body",
+      head: "Distinctive Mega Mewtwo X silhouette",
+      details: "Purple and dark blue accents",
+      accessories: "Floating psychic energy",
+      aura: "Intense blue-purple aura",
+    },
+    mega_mewtwo_y: {
+      body: "Slim elegant humanoid body",
+      head: "Large distinctive head shape",
+      details: "Light purple and pink accents",
+      accessories: "Floating cosmic particles",
+      aura: "Bright pink-purple psychic aura",
+    },
+    greninja: {
+      body: "Blue ninja frog-like creature",
+      head: "Greninja-inspired head",
+      details: "Red eyes and white tongue scarf",
+      accessories: "Spinning water shuriken",
+      aura: "Blue water aura",
+    },
+    mega_greninja: {
+      body: "Powerful dark blue ninja frog",
+      head: "Enhanced Greninja-inspired silhouette",
+      details: "Bright red and blue accents",
+      accessories: "Large energy shuriken",
+      aura: "Powerful blue-red aura",
+    },
+  };
+
+  // ============================================================
+  // SHRINE UNLOCK LOCATIONS (World-Level -> Bonus Pet ID)
+  // ============================================================
+  const BONUS_PET_UNLOCKS = {
+    "2-50": "greninja",
+    "3-25": "mewtwo",
+    "6-50": "mega_mewtwo_x",
+    "7-75": "mega_greninja",
+    "9-75": "mega_mewtwo_y",
+  };
+
   const CHOSEN_SOVEREIGN_PET = {
     world: 10,
     id: "chosen_sovereign",
@@ -482,10 +661,31 @@
     pulseCooldown: 24,
   };
 
-  function getPetSpec(worldNum, isChosen = false) {
-    if (worldNum <= 0) return DEFAULT_PET_PERKS;
-    if (isChosen) return CHOSEN_SOVEREIGN_PET;
-    return WORLD_PETS[worldNum - 1] || WORLD_PETS[0];
+  function getPetSpec(petIdOrWorld, isChosen = false) {
+    if (isChosen || petIdOrWorld === "chosen_sovereign") {
+      return CHOSEN_SOVEREIGN_PET;
+    }
+    if (typeof petIdOrWorld === "string") {
+      if (petIdOrWorld === "none" || petIdOrWorld === "") return DEFAULT_PET_PERKS;
+      if (BONUS_PETS[petIdOrWorld]) return BONUS_PETS[petIdOrWorld];
+      const worldMatch = WORLD_PETS.find((p) => p.id === petIdOrWorld);
+      if (worldMatch) return worldMatch;
+      const numericFromStr = Number(petIdOrWorld);
+      if (!Number.isNaN(numericFromStr)) {
+        petIdOrWorld = numericFromStr;
+      } else {
+        return DEFAULT_PET_PERKS;
+      }
+    }
+    if (typeof petIdOrWorld === "number") {
+      if (petIdOrWorld <= 0) return DEFAULT_PET_PERKS;
+      if (petIdOrWorld > 10) {
+        const bonusByWorld = Object.values(BONUS_PETS).find((p) => p.world === petIdOrWorld);
+        if (bonusByWorld) return bonusByWorld;
+      }
+      return WORLD_PETS[petIdOrWorld - 1] || WORLD_PETS[0];
+    }
+    return DEFAULT_PET_PERKS;
   }
 
   /* =====================================================================
@@ -710,7 +910,6 @@
       this.playerRef = this.roomRef.child(`players/${uid}`);
       this.playerRef.onDisconnect().remove();
 
-      // Re-register onDisconnect and re-sync immediately when mobile browser reconnects
       this._connRef = this.db.ref(".info/connected");
       this._connListener = this._connRef.on("value", (snap) => {
         if (snap.val() === true && this.playerRef) {
@@ -866,7 +1065,7 @@
   const authSubmitBtn = document.getElementById("authSubmitBtn");
   const authForm = document.getElementById("authForm");
 
-  /* Account & Cloud Save State (10 Worlds x 100 Levels) */
+  /* Account & Cloud Save State (10 Worlds x 100 Levels + Equipped Bonus Pets) */
   let currentUser = null;
   let accountData = {
     name: "GUEST",
@@ -874,6 +1073,8 @@
     level: 1,
     completedMissions: 0,
     totalTime: 0,
+    equippedPet: null,
+    unlockedBonusPets: [],
   };
   let currentWorld = 1;
   let currentLevel = 1;
@@ -1152,7 +1353,14 @@
           level: Math.min(100, Math.max(1, d.level || d.chapter || 1)),
           completedMissions: d.completedMissions || 0,
           totalTime: d.totalTime || 0,
+          equippedPet: d.equippedPet && BONUS_PETS[d.equippedPet] ? d.equippedPet : null,
+          unlockedBonusPets: Array.isArray(d.unlockedBonusPets)
+            ? d.unlockedBonusPets.filter((id) => Boolean(BONUS_PETS[id]))
+            : [],
         };
+        if (accountData.equippedPet) {
+          savedBonusPetId = accountData.equippedPet;
+        }
       } else {
         const fallbackName =
           (user.displayName || "RUNNER")
@@ -1165,9 +1373,15 @@
           level: 1,
           completedMissions: 0,
           totalTime: 0,
+          equippedPet: null,
+          unlockedBonusPets: [],
         };
         await rtdb.ref(`users/${user.uid}`).set({
-          ...accountData,
+          name: accountData.name,
+          world: accountData.world,
+          level: accountData.level,
+          completedMissions: accountData.completedMissions,
+          totalTime: accountData.totalTime,
           updatedAt: firebase.database.ServerValue.TIMESTAMP,
         });
       }
@@ -1192,14 +1406,22 @@
     const rankScore = overallStage * 10000 + accountData.completedMissions;
 
     try {
-      await rtdb.ref(`users/${currentUser.uid}`).set({
+      const userPayload = {
         name: accountData.name,
         world: accountData.world,
         level: accountData.level,
         completedMissions: accountData.completedMissions,
         totalTime: cleanTime,
         updatedAt: firebase.database.ServerValue.TIMESTAMP,
-      });
+      };
+      if (savedBonusPetId && BONUS_PETS[savedBonusPetId]) {
+        userPayload.equippedPet = savedBonusPetId;
+      }
+      if (Array.isArray(accountData.unlockedBonusPets) && accountData.unlockedBonusPets.length > 0) {
+        userPayload.unlockedBonusPets = accountData.unlockedBonusPets;
+      }
+
+      await rtdb.ref(`users/${currentUser.uid}`).set(userPayload);
 
       await rtdb.ref(`leaderboard/${currentUser.uid}`).set({
         name: accountData.name,
@@ -1253,9 +1475,15 @@
           level: 1,
           completedMissions: 0,
           totalTime: 0,
+          equippedPet: null,
+          unlockedBonusPets: [],
         };
         await rtdb.ref(`users/${cred.user.uid}`).set({
-          ...accountData,
+          name: accountData.name,
+          world: accountData.world,
+          level: accountData.level,
+          completedMissions: accountData.completedMissions,
+          totalTime: accountData.totalTime,
           updatedAt: firebase.database.ServerValue.TIMESTAMP,
         });
       } else {
@@ -1274,7 +1502,16 @@
     if (mpSession) await mpSession.leaveRoom();
     await auth.signOut();
     currentUser = null;
-    accountData = { name: "GUEST", world: 1, level: 1, completedMissions: 0, totalTime: 0 };
+    savedBonusPetId = null;
+    accountData = {
+      name: "GUEST",
+      world: 1,
+      level: 1,
+      completedMissions: 0,
+      totalTime: 0,
+      equippedPet: null,
+      unlockedBonusPets: [],
+    };
     currentWorld = 1;
     currentLevel = 1;
     closeAllOnlineTabs();
@@ -1293,7 +1530,16 @@
         if (started) buildStage(currentWorld, currentLevel);
       } else {
         if (mpSession) await mpSession.leaveRoom();
-        accountData = { name: "GUEST", world: 1, level: 1, completedMissions: 0, totalTime: 0 };
+        savedBonusPetId = null;
+        accountData = {
+          name: "GUEST",
+          world: 1,
+          level: 1,
+          completedMissions: 0,
+          totalTime: 0,
+          equippedPet: null,
+          unlockedBonusPets: [],
+        };
         currentWorld = 1;
         currentLevel = 1;
         refreshAccountUI();
@@ -1455,7 +1701,7 @@
   }
 
   /* =====================================================================
-     CHARACTER BUILDERS: NEON STICKMAN, SHAPER & PINGUS (ROBOT PENGUIN)
+     CHARACTER BUILDERS: NEON STICKMAN, SHAPER & PINGUS THE DINGUS
      ===================================================================== */
   function createStickman(colorHex, labelName = "", borderColor = "#00ff88") {
     const group = new THREE.Group();
@@ -1500,7 +1746,6 @@
     return { group, leftArm, rightArm, leftLeg, rightLeg, halo: null, isPingus: false };
   }
 
-  /* Shaper Character: Glowing Cyan Disc Halo, Dark Sphere Head + 2 Cyan Square Eyes, Dark Cloak & Cyan Legs */
   function createShaperRig(labelName = "", borderColor = "#00ffe1") {
     const group = new THREE.Group();
 
@@ -1571,7 +1816,6 @@
     return { group, leftArm, rightArm, leftLeg, rightLeg, halo, isPingus: false };
   }
 
-  /* Pingus Character: Dumb-Looking Robotic Penguin with Crooked Antenna, Googly LED Eyes & Boxy Metal Body */
   function createPingusRig(labelName = "", borderColor = "#ff9f1c") {
     const group = new THREE.Group();
 
@@ -1614,10 +1858,7 @@
     const antennaPivot = new THREE.Group();
     antennaPivot.position.set(0.08, 2.1, 0);
     antennaPivot.rotation.z = -0.32;
-    const stalk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.03, 0.03, 0.45, 6),
-      bellySteelMat
-    );
+    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.45, 6), bellySteelMat);
     stalk.position.y = 0.22;
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), antennaBulbMat);
     bulb.position.y = 0.45;
@@ -1783,13 +2024,46 @@
   if (charPingusBtn) charPingusBtn.onclick = () => setSelectedCharacter("pingus");
 
   /* =====================================================================
-     3D COMPANION PET MODELS (CHIKORITA, DIGGY CALCITE, SHAPER MINI, ETC.)
+     3D COMPANION PET MODELS (10 WORLD PETS + CHOSEN + 5 BONUS PETS)
      ===================================================================== */
-  let activePetWorld = 0;
+  let activePetId = 0; // Numeric world ID (0..10) OR bonus pet string ID
   let hasChosenPet = false;
+  let savedBonusPetId = null;
   let petPulseTimer = 0;
   let activePetMesh = null;
   const petPos = { x: 0, y: 3.5, z: 1.5, bobPhase: 0 };
+
+  function hasActivePet() {
+    if (hasChosenPet) return true;
+    if (typeof activePetId === "string") return Boolean(BONUS_PETS[activePetId]);
+    return typeof activePetId === "number" && activePetId > 0;
+  }
+
+  function createShurikenMesh(primaryColor, accentColor, scale = 1.0) {
+    const shuriken = new THREE.Group();
+    const coreMat = new THREE.MeshBasicMaterial({ color: accentColor });
+    const bladeMat = new THREE.MeshStandardMaterial({
+      color: primaryColor,
+      emissive: primaryColor,
+      emissiveIntensity: 0.65,
+      roughness: 0.2,
+    });
+
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 12), coreMat);
+    hub.rotation.x = Math.PI / 2;
+    shuriken.add(hub);
+
+    for (let i = 0; i < 4; i++) {
+      const blade = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.44, 4), bladeMat);
+      const angle = (i * Math.PI) / 2;
+      blade.position.set(Math.cos(angle) * 0.24, Math.sin(angle) * 0.24, 0);
+      blade.rotation.z = angle - Math.PI / 2;
+      shuriken.add(blade);
+    }
+
+    shuriken.scale.set(scale, scale, scale);
+    return shuriken;
+  }
 
   function createPetModel(spec) {
     const petGroup = new THREE.Group();
@@ -1864,6 +2138,286 @@
       );
       halo.rotation.x = Math.PI / 2;
       petGroup.add(core, halo);
+    } else if (spec.id === "mewtwo") {
+      // Mewtwo: Purple humanoid psychic creature, smooth head, curved purple tail, floating psychic orb
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: 0xd9c2f0,
+        emissive: 0x5a2a82,
+        emissiveIntensity: 0.25,
+        roughness: 0.35,
+      });
+      const tailMat = new THREE.MeshStandardMaterial({
+        color: spec.color,
+        emissive: spec.accent,
+        emissiveIntensity: 0.35,
+        roughness: 0.3,
+      });
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xd500f9 });
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 0.56, 12), bodyMat);
+      torso.position.y = 0.02;
+      petGroup.add(torso);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), bodyMat);
+      head.position.set(0, 0.44, -0.02);
+      petGroup.add(head);
+
+      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.18, 8), bodyMat);
+      earL.position.set(-0.12, 0.64, 0);
+      const earR = earL.clone();
+      earR.position.x = 0.12;
+      petGroup.add(earL, earR);
+
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), eyeMat);
+      eyeL.position.set(-0.09, 0.45, -0.21);
+      const eyeR = eyeL.clone();
+      eyeR.position.x = 0.09;
+      petGroup.add(eyeL, eyeR);
+
+      const tail = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.065, 10, 20, Math.PI * 1.25), tailMat);
+      tail.position.set(0, -0.1, 0.28);
+      tail.rotation.y = Math.PI / 2;
+      petGroup.add(tail);
+
+      const psychicOrb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0xe040fb, transparent: true, opacity: 0.85 })
+      );
+      psychicOrb.position.set(0.36, 0.22, -0.18);
+      petGroup.add(psychicOrb);
+
+      const aura = new THREE.Mesh(
+        new THREE.TorusGeometry(0.58, 0.035, 10, 28),
+        new THREE.MeshBasicMaterial({ color: spec.color, transparent: true, opacity: 0.75 })
+      );
+      aura.rotation.x = Math.PI / 2;
+      aura.position.y = -0.28;
+      petGroup.add(aura);
+    } else if (spec.id === "mega_mewtwo_x") {
+      // Mega Mewtwo X: Muscular humanoid body, purple & dark blue accents, blue-purple aura
+      const armorMat = new THREE.MeshStandardMaterial({
+        color: 0xe2d4f5,
+        emissive: 0x3b2870,
+        emissiveIntensity: 0.25,
+        roughness: 0.3,
+      });
+      const darkBlueMat = new THREE.MeshStandardMaterial({
+        color: spec.accent,
+        emissive: 0x4c35a6,
+        emissiveIntensity: 0.4,
+        roughness: 0.3,
+      });
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff });
+
+      const chest = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.56, 0.32), armorMat);
+      chest.position.y = 0.05;
+      petGroup.add(chest);
+
+      const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 12), darkBlueMat);
+      shoulderL.position.set(-0.32, 0.24, 0);
+      const shoulderR = shoulderL.clone();
+      shoulderR.position.x = 0.32;
+      petGroup.add(shoulderL, shoulderR);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), armorMat);
+      head.position.set(0, 0.48, -0.02);
+      petGroup.add(head);
+
+      const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.34, 8), darkBlueMat);
+      hornL.position.set(-0.15, 0.68, 0.08);
+      hornL.rotation.set(-0.45, 0, 0.28);
+      const hornR = hornL.clone();
+      hornR.position.x = 0.15;
+      hornR.rotation.z = -0.28;
+      petGroup.add(hornL, hornR);
+
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.04), eyeMat);
+      eyeL.position.set(-0.09, 0.49, -0.22);
+      const eyeR = eyeL.clone();
+      eyeR.position.x = 0.09;
+      petGroup.add(eyeL, eyeR);
+
+      const tail = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.07, 10, 18, Math.PI * 1.15), darkBlueMat);
+      tail.position.set(0, -0.1, 0.26);
+      tail.rotation.y = Math.PI / 2;
+      petGroup.add(tail);
+
+      const aura = new THREE.Mesh(
+        new THREE.TorusGeometry(0.65, 0.045, 10, 28),
+        new THREE.MeshBasicMaterial({ color: spec.color, transparent: true, opacity: 0.85 })
+      );
+      aura.rotation.x = Math.PI / 2;
+      aura.position.y = -0.28;
+      petGroup.add(aura);
+    } else if (spec.id === "mega_mewtwo_y") {
+      // Mega Mewtwo Y: Slim elegant body, sweeping head-tail crest, light purple & pink accents, cosmic particles
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: 0xf4dcff,
+        emissive: 0x8e35b8,
+        emissiveIntensity: 0.3,
+        roughness: 0.25,
+      });
+      const pinkMat = new THREE.MeshStandardMaterial({
+        color: spec.accent,
+        emissive: spec.accent,
+        emissiveIntensity: 0.45,
+        roughness: 0.25,
+      });
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff1744 });
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.2, 0.52, 12), bodyMat);
+      torso.position.y = 0.02;
+      petGroup.add(torso);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 16, 16), bodyMat);
+      head.position.set(0, 0.44, -0.02);
+      petGroup.add(head);
+
+      const headCrest = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.075, 10, 22, Math.PI * 1.15), pinkMat);
+      headCrest.position.set(0, 0.66, 0.22);
+      headCrest.rotation.y = Math.PI / 2;
+      petGroup.add(headCrest);
+
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), eyeMat);
+      eyeL.position.set(-0.08, 0.45, -0.2);
+      const eyeR = eyeL.clone();
+      eyeR.position.x = 0.08;
+      petGroup.add(eyeL, eyeR);
+
+      for (let i = 0; i < 4; i++) {
+        const mote = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.07, 0),
+          new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? spec.color : spec.accent })
+        );
+        const a = (i * Math.PI) / 2;
+        mote.position.set(Math.cos(a) * 0.48, 0.25 + (i % 2) * 0.2, Math.sin(a) * 0.48);
+        petGroup.add(mote);
+      }
+
+      const aura = new THREE.Mesh(
+        new THREE.TorusGeometry(0.62, 0.04, 10, 28),
+        new THREE.MeshBasicMaterial({ color: spec.accent, transparent: true, opacity: 0.85 })
+      );
+      aura.rotation.x = Math.PI / 2;
+      aura.position.y = -0.26;
+      petGroup.add(aura);
+    } else if (spec.id === "greninja") {
+      // Greninja: Blue ninja frog, red eyes, white/pink tongue scarf, spinning water shuriken
+      const ninjaBlueMat = new THREE.MeshStandardMaterial({
+        color: spec.color,
+        emissive: 0x093a66,
+        emissiveIntensity: 0.3,
+        roughness: 0.32,
+      });
+      const scarfMat = new THREE.MeshStandardMaterial({
+        color: 0xffcdd2,
+        emissive: 0xd81b60,
+        emissiveIntensity: 0.2,
+        roughness: 0.4,
+      });
+      const redEyeMat = new THREE.MeshBasicMaterial({ color: spec.accent });
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.48, 12), ninjaBlueMat);
+      torso.position.y = 0.0;
+      petGroup.add(torso);
+
+      const scarfRing = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.065, 10, 20), scarfMat);
+      scarfRing.rotation.x = Math.PI / 2;
+      scarfRing.position.y = 0.24;
+      const scarfTail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.46), scarfMat);
+      scarfTail.position.set(0.08, 0.2, 0.28);
+      scarfTail.rotation.x = -0.25;
+      petGroup.add(scarfRing, scarfTail);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), ninjaBlueMat);
+      head.position.set(0, 0.44, -0.02);
+      petGroup.add(head);
+
+      const finL = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.3, 6), ninjaBlueMat);
+      finL.position.set(-0.2, 0.56, 0.05);
+      finL.rotation.z = 0.65;
+      const finR = finL.clone();
+      finR.position.x = 0.2;
+      finR.rotation.z = -0.65;
+      petGroup.add(finL, finR);
+
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.045, 0.04), redEyeMat);
+      eyeL.position.set(-0.1, 0.46, -0.21);
+      eyeL.rotation.z = -0.2;
+      const eyeR = eyeL.clone();
+      eyeR.position.x = 0.1;
+      eyeR.rotation.z = 0.2;
+      petGroup.add(eyeL, eyeR);
+
+      const shuriken = createShurikenMesh(0x00e5ff, 0xffffff, 0.9);
+      shuriken.position.set(0, 0.12, 0.34);
+      petGroup.add(shuriken);
+      petGroup.userData.shuriken = shuriken;
+    } else if (spec.id === "mega_greninja") {
+      // Mega Greninja (Custom Variant): Dark blue ninja frog, bright red & blue accents, large energy shuriken
+      const darkNinjaMat = new THREE.MeshStandardMaterial({
+        color: spec.color,
+        emissive: 0x0a1f5c,
+        emissiveIntensity: 0.4,
+        roughness: 0.25,
+      });
+      const crimsonAccentMat = new THREE.MeshStandardMaterial({
+        color: spec.accent,
+        emissive: spec.accent,
+        emissiveIntensity: 0.5,
+        roughness: 0.25,
+      });
+      const glowCyanMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff });
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.54, 12), darkNinjaMat);
+      torso.position.y = 0.02;
+      petGroup.add(torso);
+
+      const scarfRing = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.075, 10, 22), crimsonAccentMat);
+      scarfRing.rotation.x = Math.PI / 2;
+      scarfRing.position.y = 0.26;
+      const scarfTailL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.58), crimsonAccentMat);
+      scarfTailL.position.set(-0.14, 0.24, 0.34);
+      scarfTailL.rotation.set(-0.22, -0.25, 0);
+      const scarfTailR = scarfTailL.clone();
+      scarfTailR.position.x = 0.14;
+      scarfTailR.rotation.y = 0.25;
+      petGroup.add(scarfRing, scarfTailL, scarfTailR);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 16), darkNinjaMat);
+      head.position.set(0, 0.48, -0.02);
+      petGroup.add(head);
+
+      const crest = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.38, 6), crimsonAccentMat);
+      crest.position.set(0, 0.72, 0);
+      const finL = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.36, 6), darkNinjaMat);
+      finL.position.set(-0.24, 0.6, 0.04);
+      finL.rotation.z = 0.72;
+      const finR = finL.clone();
+      finR.position.x = 0.24;
+      finR.rotation.z = -0.72;
+      petGroup.add(crest, finL, finR);
+
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.04), glowCyanMat);
+      eyeL.position.set(-0.11, 0.5, -0.23);
+      eyeL.rotation.z = -0.24;
+      const eyeR = eyeL.clone();
+      eyeR.position.x = 0.11;
+      eyeR.rotation.z = 0.24;
+      petGroup.add(eyeL, eyeR);
+
+      const megaShuriken = createShurikenMesh(0x00e5ff, spec.accent, 1.35);
+      megaShuriken.position.set(0, 0.15, 0.42);
+      petGroup.add(megaShuriken);
+      petGroup.userData.shuriken = megaShuriken;
+
+      const aura = new THREE.Mesh(
+        new THREE.TorusGeometry(0.68, 0.05, 10, 28),
+        new THREE.MeshBasicMaterial({ color: spec.accent, transparent: true, opacity: 0.85 })
+      );
+      aura.rotation.x = Math.PI / 2;
+      aura.position.y = -0.28;
+      petGroup.add(aura);
     } else {
       const core = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.38, spec.world % 2),
@@ -1885,17 +2439,28 @@
     return petGroup;
   }
 
-  function equipCompanionPet(worldNum, isChosen = false) {
-    activePetWorld = worldNum;
-    hasChosenPet = isChosen;
+  function equipCompanionPet(petIdOrWorld, isChosen = false) {
+    hasChosenPet = Boolean(isChosen || petIdOrWorld === "chosen_sovereign");
+
+    if (typeof petIdOrWorld === "string" && BONUS_PETS[petIdOrWorld]) {
+      activePetId = petIdOrWorld;
+      savedBonusPetId = petIdOrWorld;
+    } else if (hasChosenPet) {
+      activePetId = 10;
+    } else if (typeof petIdOrWorld === "number") {
+      activePetId = petIdOrWorld;
+    } else {
+      const resolved = getPetSpec(petIdOrWorld, false);
+      activePetId = resolved.id === "none" ? 0 : resolved.world;
+    }
 
     if (activePetMesh) {
       scene.remove(activePetMesh);
       activePetMesh = null;
     }
 
-    if (worldNum > 0) {
-      const spec = getPetSpec(worldNum, isChosen);
+    if (hasActivePet()) {
+      const spec = getPetSpec(activePetId, hasChosenPet);
       activePetMesh = createPetModel(spec);
       petPos.x = player.x + 1.2;
       petPos.y = player.y - 0.5;
@@ -1905,7 +2470,7 @@
     }
 
     if (btnAttack) {
-      if (isTouchDevice && worldNum > 0) btnAttack.classList.remove("hidden");
+      if (isTouchDevice && hasActivePet()) btnAttack.classList.remove("hidden");
       else btnAttack.classList.add("hidden");
     }
   }
@@ -2034,6 +2599,7 @@
   let goalOrb = null;
   let shrinePedestal = null;
   let shrinePetMesh = null;
+  let shrinePetSpec = null;
   let finalBoss = null;
   let bossShockwaves = [];
   let pulseRings = [];
@@ -2183,11 +2749,16 @@
 
   let storyTimeout = null;
   function updateStoryBanner(worldCfg, lvl) {
-    const petSpec = getPetSpec(worldCfg.id, false);
-    const line =
-      lvl === 1
-        ? `The ${worldCfg.name} Shrine awaits behind you—adopt ${petSpec.name} (${petSpec.perkText})!`
-        : worldCfg.lines[(lvl - 1) % worldCfg.lines.length];
+    let line;
+    if (shrinePetSpec) {
+      if (lvl === 1) {
+        line = `The ${worldCfg.name} Shrine awaits behind you—adopt ${shrinePetSpec.name} (${shrinePetSpec.perkText})!`;
+      } else {
+        line = `A Legendary Shrine awaits behind you—adopt ${shrinePetSpec.name} (${shrinePetSpec.perkText})!`;
+      }
+    } else {
+      line = worldCfg.lines[(lvl - 1) % worldCfg.lines.length];
+    }
     storyBanner.style.display = "block";
     storyBanner.style.opacity = "1";
     storyBanner.innerHTML = `<div class="story-header">${worldCfg.name} // LEVEL ${lvl} OF 100</div>"${line}"`;
@@ -2216,12 +2787,21 @@
     goalOrb = null;
 
     const isWorldStart = lvl === 1;
-    const startingPetTier = isWorldStart ? worldNum - 1 : worldNum;
-    equipCompanionPet(startingPetTier, false);
+    const stageKey = `${worldNum}-${lvl}`;
+    const bonusPetIdForStage = BONUS_PET_UNLOCKS[stageKey] || null;
+
+    // Preserve equipped bonus pet if already adopted; otherwise use standard world tier
+    if (savedBonusPetId && BONUS_PETS[savedBonusPetId]) {
+      equipCompanionPet(savedBonusPetId, false);
+    } else {
+      const startingPetTier = isWorldStart ? worldNum - 1 : worldNum;
+      equipCompanionPet(startingPetTier, false);
+    }
     petPulseTimer = 0;
 
     shrinePedestal = null;
     shrinePetMesh = null;
+    shrinePetSpec = null;
     finalBoss = null;
     bossShockwaves = [];
     pulseRings = [];
@@ -2247,9 +2827,11 @@
     spawnPoint.y = 3.2;
     spawnPoint.z = 0;
 
-    // World Pet Shrine on Level 1 of EVERY World (Worlds 1 - 10)
-    if (isWorldStart) {
-      const petSpec = getPetSpec(worldNum, false);
+    // Spawn World Pet Shrine on Level 1 OR Bonus Pet Shrine at BONUS_PET_UNLOCKS
+    if (isWorldStart || bonusPetIdForStage) {
+      shrinePetSpec = bonusPetIdForStage
+        ? getPetSpec(bonusPetIdForStage, false)
+        : getPetSpec(worldNum, false);
 
       const shrineArch = new THREE.Group();
       shrineArch.position.set(0, 1.0, 5.2);
@@ -2263,7 +2845,7 @@
 
       const haloRing = new THREE.Mesh(
         new THREE.TorusGeometry(2.1, 0.14, 16, 32),
-        new THREE.MeshBasicMaterial({ color: petSpec.color })
+        new THREE.MeshBasicMaterial({ color: shrinePetSpec.color })
       );
       haloRing.position.set(0, 2.5, 0.6);
       shrineArch.add(haloRing);
@@ -2272,15 +2854,15 @@
       shrinePedestal = new THREE.Mesh(
         new THREE.CylinderGeometry(1.0, 1.3, 1.1, 16),
         new THREE.MeshStandardMaterial({
-          color: petSpec.color,
-          emissive: petSpec.color,
+          color: shrinePetSpec.color,
+          emissive: shrinePetSpec.color,
           emissiveIntensity: 0.35,
         })
       );
       shrinePedestal.position.set(0, 1.55, 2.8);
       levelGroup.add(shrinePedestal);
 
-      shrinePetMesh = createPetModel(petSpec);
+      shrinePetMesh = createPetModel(shrinePetSpec);
       shrinePetMesh.position.set(0, 2.8, 2.8);
       levelGroup.add(shrinePetMesh);
     }
@@ -2352,6 +2934,7 @@
       shrinePedestal.position.set(cx, cy + 2.0, arenaZ - 9);
       levelGroup.add(shrinePedestal);
 
+      shrinePetSpec = CHOSEN_SOVEREIGN_PET;
       shrinePetMesh = createPetModel(CHOSEN_SOVEREIGN_PET);
       shrinePetMesh.position.set(cx, cy + 3.4, arenaZ - 9);
       levelGroup.add(shrinePetMesh);
@@ -2479,7 +3062,7 @@
   window.addEventListener("mouseup", (e) => {
     if (isMouseDragging && e.button === 0) {
       const dragDist = Math.hypot(e.clientX - mouseDownX, e.clientY - mouseDownY);
-      if (dragDist < 6 && activePetWorld > 0) {
+      if (dragDist < 6 && hasActivePet()) {
         performPetPulse();
       }
     }
@@ -2487,7 +3070,7 @@
   });
 
   function handleJump() {
-    const pet = getPetSpec(activePetWorld, hasChosenPet);
+    const pet = getPetSpec(activePetId, hasChosenPet);
     if (player.ground || player.coyoteTimer > 0) {
       player.vy = 0.49 * pet.jumpMult;
       player.ground = false;
@@ -2503,6 +3086,78 @@
   }
 
   function spawnPetPulseRing(spec) {
+    const px = player.x;
+    const py = player.y - player.height + 0.25;
+    const pz = player.z;
+
+    if (spec.id === "greninja" || spec.id === "mega_greninja") {
+      // Spinning Water Shuriken / Mega Water Shuriken projectile visual
+      const isMega = spec.id === "mega_greninja";
+      const shurikenVisual = createShurikenMesh(spec.color, spec.accent, isMega ? 1.8 : 1.3);
+      shurikenVisual.rotation.x = -Math.PI / 2;
+      shurikenVisual.position.set(px, py + 0.15, pz);
+      levelGroup.add(shurikenVisual);
+
+      const waveMat = new THREE.MeshBasicMaterial({
+        color: isMega ? spec.accent : spec.color,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.78,
+      });
+      const waveMesh = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.5, 32), waveMat);
+      waveMesh.rotation.x = -Math.PI / 2;
+      waveMesh.position.set(px, py, pz);
+      levelGroup.add(waveMesh);
+
+      pulseRings.push({
+        mesh: waveMesh,
+        mat: waveMat,
+        extraMesh: shurikenVisual,
+        spinSpeed: isMega ? 0.55 : 0.4,
+        maxRadius: spec.pulseReach,
+        life: 18,
+        maxLife: 18,
+      });
+      return;
+    }
+
+    if (spec.id === "mewtwo" || spec.id === "mega_mewtwo_x" || spec.id === "mega_mewtwo_y") {
+      // Psychic Pulse / Mega Psychic Burst / Cosmic Psychic Pulse dual-wave effect
+      const outerMat = new THREE.MeshBasicMaterial({
+        color: spec.color,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.92,
+      });
+      const outerMesh = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.55, 36), outerMat);
+      outerMesh.rotation.x = -Math.PI / 2;
+      outerMesh.position.set(px, py, pz);
+      levelGroup.add(outerMesh);
+
+      const innerMat = new THREE.MeshBasicMaterial({
+        color: spec.accent,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.85,
+      });
+      const innerMesh = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.85, 36), innerMat);
+      innerMesh.rotation.x = -Math.PI / 2;
+      innerMesh.position.set(px, py + 0.08, pz);
+      levelGroup.add(innerMesh);
+
+      pulseRings.push({
+        mesh: outerMesh,
+        mat: outerMat,
+        extraMesh: innerMesh,
+        extraMat: innerMat,
+        spinSpeed: 0.15,
+        maxRadius: spec.pulseReach,
+        life: 18,
+        maxLife: 18,
+      });
+      return;
+    }
+
     const ringGeo = new THREE.RingGeometry(0.8, 1.35, 32);
     const ringMat = new THREE.MeshBasicMaterial({
       color: spec.color,
@@ -2512,7 +3167,7 @@
     });
     const ringMesh = new THREE.Mesh(ringGeo, ringMat);
     ringMesh.rotation.x = -Math.PI / 2;
-    ringMesh.position.set(player.x, player.y - player.height + 0.25, player.z);
+    ringMesh.position.set(px, py, pz);
     levelGroup.add(ringMesh);
 
     pulseRings.push({
@@ -2525,11 +3180,14 @@
   }
 
   function performPetPulse() {
-    if (activePetWorld <= 0 || petPulseTimer > 0) return;
-    const spec = getPetSpec(activePetWorld, hasChosenPet);
+    if (!hasActivePet() || petPulseTimer > 0) return;
+    const spec = getPetSpec(activePetId, hasChosenPet);
     petPulseTimer = spec.pulseCooldown;
     spawnPetPulseRing(spec);
-    playTone(520 + activePetWorld * 35, "sine", 0.2, 220);
+
+    // Safe numeric sound frequency calculation (never multiplies string IDs)
+    const soundTier = Number(spec.world) || 1;
+    playTone(520 + soundTier * 28, "sine", 0.2, 220);
 
     for (const enemy of enemies) {
       if (enemy.defeated) continue;
@@ -2542,7 +3200,8 @@
         enemy.rig.group.visible = false;
         levelStats.stomps++;
         playTone(520, "square", 0.18, 920);
-        showToast(`${spec.name} PULSE DEFEATED SENTINEL!`, "#00ff88");
+        const abilityLabel = spec.specialAbility || `${spec.name} PULSE`;
+        showToast(`${abilityLabel} DEFEATED SENTINEL!`, "#00ff88");
       }
     }
 
@@ -2700,7 +3359,7 @@
       mpSession && mpSession.roomCode
         ? `ROOM ${mpSession.roomCode} (${Object.keys(mpSession.roomData?.players || {}).length} ONLINE)`
         : "MODE: SOLO";
-    const pet = getPetSpec(activePetWorld, hasChosenPet);
+    const pet = getPetSpec(activePetId, hasChosenPet);
 
     hudChapter.textContent = `WORLD ${currentWorld}/10 - LEVEL ${currentLevel}/100 - ${accountData.name}`;
     hudStats.textContent = `TIME: ${levelStats.elapsed.toFixed(1)}s | PET: ${pet.name}`;
@@ -2746,10 +3405,13 @@
     }
     currentWorld = 1;
     currentLevel = 1;
+    savedBonusPetId = null;
     accountData.world = 1;
     accountData.level = 1;
     accountData.completedMissions = 0;
     accountData.totalTime = 0;
+    accountData.equippedPet = null;
+    accountData.unlockedBonusPets = [];
     await saveAccountProgressToCloud();
     startGame();
   };
@@ -2813,7 +3475,7 @@
 
     if (!started) return;
 
-    const pet = getPetSpec(activePetWorld, hasChosenPet);
+    const pet = getPetSpec(activePetId, hasChosenPet);
     const isSprinting = keys.ShiftLeft || keys.ShiftRight || touchInput.sprint;
     const baseAccel = isSprinting ? 0.055 * pet.sprintMult : 0.038 * pet.speedMult;
     const maxSpeed = isSprinting ? 0.42 * pet.sprintMult : 0.28 * pet.speedMult;
@@ -2939,7 +3601,7 @@
       }
     }
 
-    // Companion Pet Shrine Pickup (Level 1 World Pets & World 10 Level 100 Chosen Sovereign)
+    // Companion Pet Shrine Pickup (World Pets, Bonus Pets & Chosen Sovereign)
     if (shrinePetMesh && shrinePetMesh.visible) {
       shrinePetMesh.rotation.y += 0.03;
       const distToShrine = Math.hypot(
@@ -2948,9 +3610,25 @@
       );
       if (distToShrine < 4.5) {
         shrinePetMesh.visible = false;
-        const isBossShrine = currentWorld === 10 && currentLevel === 100;
-        equipCompanionPet(currentWorld, isBossShrine);
-        const adopted = getPetSpec(currentWorld, isBossShrine);
+        const adopted = shrinePetSpec || getPetSpec(currentWorld, false);
+        const isBossShrine = adopted.id === "chosen_sovereign";
+
+        if (isBossShrine) {
+          equipCompanionPet(10, true);
+        } else if (BONUS_PETS[adopted.id]) {
+          equipCompanionPet(adopted.id, false);
+          if (!accountData.unlockedBonusPets.includes(adopted.id)) {
+            accountData.unlockedBonusPets.push(adopted.id);
+          }
+          accountData.equippedPet = adopted.id;
+          if (isAccountSignedIn()) {
+            saveAccountProgressToCloud();
+          }
+        } else {
+          savedBonusPetId = null;
+          accountData.equippedPet = null;
+          equipCompanionPet(adopted.world || currentWorld, false);
+        }
 
         playTone(440, "sine", 0.5, 880);
         if (isBossShrine) {
@@ -3027,7 +3705,7 @@
       }
     }
 
-    // Expanding Pet Pulse Ring Animation
+    // Expanding Pet Pulse & Special Ability Animation
     for (let i = pulseRings.length - 1; i >= 0; i--) {
       const pr = pulseRings[i];
       pr.life--;
@@ -3036,10 +3714,24 @@
       pr.mesh.scale.set(scale, scale, 1);
       pr.mat.opacity = Math.max(0, (pr.life / pr.maxLife) * 0.92);
 
+      if (pr.extraMesh) {
+        const innerScale = 1 + progress * (pr.maxRadius / 0.85);
+        pr.extraMesh.scale.set(innerScale, innerScale, 1);
+        if (pr.spinSpeed) {
+          pr.extraMesh.rotation.z += pr.spinSpeed;
+        }
+        if (pr.extraMat) {
+          pr.extraMat.opacity = Math.max(0, (pr.life / pr.maxLife) * 0.85);
+        }
+      }
+
       if (pr.life <= 0) {
         levelGroup.remove(pr.mesh);
         pr.mesh.geometry.dispose();
         pr.mat.dispose();
+        if (pr.extraMesh) {
+          levelGroup.remove(pr.extraMesh);
+        }
         pulseRings.splice(i, 1);
       }
     }
@@ -3140,6 +3832,10 @@
 
       activePetMesh.position.set(petPos.x, petPos.y, petPos.z);
       activePetMesh.rotation.y = facing;
+
+      if (activePetMesh.userData && activePetMesh.userData.shuriken) {
+        activePetMesh.userData.shuriken.rotation.z += 0.28;
+      }
     }
 
     if (petPulseTimer > 0) {
