@@ -771,6 +771,7 @@
   /* Character Selector Buttons */
   const charStickmanBtn = document.getElementById("charStickmanBtn");
   const charShaperBtn = document.getElementById("charShaperBtn");
+  const charPingusBtn = document.getElementById("charPingusBtn");
 
   /* Top Toolbar Tab Buttons */
   const tabAccountBtn = document.getElementById("tabAccountBtn");
@@ -1401,7 +1402,7 @@
   }
 
   /* =====================================================================
-     CHARACTER BUILDERS: NEON STICKMAN & SHAPER (MATCHING SCREENSHOT)
+     CHARACTER BUILDERS: NEON STICKMAN, SHAPER & PINGUS (ROBOT PENGUIN)
      ===================================================================== */
   function createStickman(colorHex, labelName = "", borderColor = "#00ff88") {
     const group = new THREE.Group();
@@ -1443,7 +1444,7 @@
       group.add(createNameTagSprite(labelName, borderColor));
     }
 
-    return { group, leftArm, rightArm, leftLeg, rightLeg, halo: null };
+    return { group, leftArm, rightArm, leftLeg, rightLeg, halo: null, isPingus: false };
   }
 
   /* Shaper Character: Glowing Cyan Disc Halo, Dark Sphere Head + 2 Cyan Square Eyes, Dark Cloak & Cyan Legs */
@@ -1464,19 +1465,16 @@
       metalness: 0.2,
     });
 
-    // Floating glowing cyan oval/disc halo above head
     const halo = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.12, 24), cyanGlowMat);
     halo.scale.set(1.0, 1.0, 0.85);
     halo.position.y = 2.42;
     group.add(halo);
 
-    // Dark spherical head
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 20), headDarkMat);
     head.position.y = 1.92;
     head.castShadow = true;
     group.add(head);
 
-    // Two glowing cyan square eyes facing forward (-Z)
     const eyeGeo = new THREE.BoxGeometry(0.08, 0.08, 0.05);
     const leftEye = new THREE.Mesh(eyeGeo, cyanGlowMat);
     leftEye.position.set(-0.12, 1.95, -0.34);
@@ -1486,14 +1484,12 @@
     rightEye.position.set(0.12, 1.95, -0.34);
     group.add(rightEye);
 
-    // Triangular / Trapezoidal dark slate cloak body
     const cloak = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.56, 1.15, 4), cloakMat);
     cloak.rotation.y = Math.PI / 4;
     cloak.position.y = 1.05;
     cloak.castShadow = true;
     group.add(cloak);
 
-    // Subtle hidden arm pivots for consistent animation interface
     const leftArm = new THREE.Group();
     leftArm.position.set(-0.32, 1.45, 0);
     group.add(leftArm);
@@ -1502,7 +1498,6 @@
     rightArm.position.set(0.32, 1.45, 0);
     group.add(rightArm);
 
-    // Two vertical glowing cyan legs sticking out beneath cloak
     function makeShaperLeg(x) {
       const pivot = new THREE.Group();
       pivot.position.set(x, 0.62, 0);
@@ -1520,12 +1515,151 @@
       group.add(createNameTagSprite(labelName, borderColor));
     }
 
-    return { group, leftArm, rightArm, leftLeg, rightLeg, halo };
+    return { group, leftArm, rightArm, leftLeg, rightLeg, halo, isPingus: false };
+  }
+
+  /* Pingus Character: Dumb-Looking Robotic Penguin with Crooked Antenna, Googly LED Eyes & Boxy Metal Body */
+  function createPingusRig(labelName = "", borderColor = "#ff9f1c") {
+    const group = new THREE.Group();
+
+    const metalDarkMat = new THREE.MeshStandardMaterial({
+      color: 0x263238,
+      metalness: 0.72,
+      roughness: 0.32,
+    });
+    const bellySteelMat = new THREE.MeshStandardMaterial({
+      color: 0xdce7f2,
+      metalness: 0.45,
+      roughness: 0.35,
+    });
+    const orangeMetalMat = new THREE.MeshStandardMaterial({
+      color: 0xff8c00,
+      emissive: 0x662200,
+      emissiveIntensity: 0.25,
+      metalness: 0.5,
+      roughness: 0.35,
+    });
+    const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const pupilRedMat = new THREE.MeshBasicMaterial({ color: 0xff1e38 });
+    const antennaBulbMat = new THREE.MeshBasicMaterial({ color: 0x00ff88 });
+
+    // Chunky boxy penguin torso
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.84, 1.15, 0.72), metalDarkMat);
+    body.position.y = 0.95;
+    body.castShadow = true;
+    group.add(body);
+
+    // White steel belly plate with rivets
+    const belly = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.85, 0.08), bellySteelMat);
+    belly.position.set(0, 0.92, -0.36);
+    group.add(belly);
+
+    // Slightly tilted boxy robot head
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.56, 0.62), metalDarkMat);
+    head.position.set(0, 1.82, 0);
+    head.rotation.z = 0.08;
+    head.castShadow = true;
+    group.add(head);
+
+    // Crooked springy antenna on top of head
+    const antennaPivot = new THREE.Group();
+    antennaPivot.position.set(0.08, 2.1, 0);
+    antennaPivot.rotation.z = -0.32;
+    const stalk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.03, 0.03, 0.45, 6),
+      bellySteelMat
+    );
+    stalk.position.y = 0.22;
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), antennaBulbMat);
+    bulb.position.y = 0.45;
+    antennaPivot.add(stalk, bulb);
+    group.add(antennaPivot);
+
+    // Dumb mismatched googly LED eyes (one huge, one tiny & crooked)
+    const bigEye = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 14), eyeWhiteMat);
+    bigEye.rotation.x = Math.PI / 2;
+    bigEye.position.set(-0.17, 1.9, -0.32);
+    group.add(bigEye);
+
+    const bigPupil = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.07, 10), pupilRedMat);
+    bigPupil.rotation.x = Math.PI / 2;
+    bigPupil.position.set(-0.14, 1.93, -0.33);
+    group.add(bigPupil);
+
+    const smallEye = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.06, 14), eyeWhiteMat);
+    smallEye.rotation.x = Math.PI / 2;
+    smallEye.position.set(0.18, 1.82, -0.32);
+    group.add(smallEye);
+
+    const smallPupil = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.07, 10), pupilRedMat);
+    smallPupil.rotation.x = Math.PI / 2;
+    smallPupil.position.set(0.2, 1.79, -0.33);
+    group.add(smallPupil);
+
+    // Big goofy wedge beak (upper + slightly open lower jaw)
+    const upperBeak = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.12, 0.38), orangeMetalMat);
+    upperBeak.position.set(0, 1.72, -0.46);
+    group.add(upperBeak);
+
+    const lowerBeak = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.08, 0.32), orangeMetalMat);
+    lowerBeak.position.set(0, 1.61, -0.43);
+    lowerBeak.rotation.x = 0.18;
+    group.add(lowerBeak);
+
+    // Stubby robot flippers
+    function makeFlipper(x, tiltZ) {
+      const pivot = new THREE.Group();
+      pivot.position.set(x, 1.42, 0);
+      pivot.rotation.z = tiltZ;
+      const flipperMesh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.68, 0.34), metalDarkMat);
+      flipperMesh.position.y = -0.32;
+      flipperMesh.castShadow = true;
+      pivot.add(flipperMesh);
+      group.add(pivot);
+      return pivot;
+    }
+
+    const leftArm = makeFlipper(-0.5, 0.25);
+    const rightArm = makeFlipper(0.5, -0.25);
+
+    // Big goofy orange robot penguin feet
+    function makePenguinFoot(x) {
+      const pivot = new THREE.Group();
+      pivot.position.set(x, 0.38, 0);
+      const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.24, 8), orangeMetalMat);
+      ankle.position.y = -0.12;
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.48), orangeMetalMat);
+      foot.position.set(0, -0.31, -0.08);
+      pivot.add(ankle, foot);
+      group.add(pivot);
+      return pivot;
+    }
+
+    const leftLeg = makePenguinFoot(-0.24);
+    const rightLeg = makePenguinFoot(0.24);
+
+    if (labelName) {
+      group.add(createNameTagSprite(labelName, borderColor));
+    }
+
+    return {
+      group,
+      leftArm,
+      rightArm,
+      leftLeg,
+      rightLeg,
+      halo: null,
+      antenna: antennaPivot,
+      isPingus: true,
+    };
   }
 
   function buildRunnerRig(charType, labelName = "") {
     if (charType === "shaper") {
       return createShaperRig(labelName, "#00ffe1");
+    }
+    if (charType === "pingus") {
+      return createPingusRig(labelName, "#ff9f1c");
     }
     return createStickman(0x00ff66, labelName, "#00ff88");
   }
@@ -1534,6 +1668,31 @@
     if (rig.halo) {
       rig.halo.position.y = 2.42 + Math.sin(phase * 0.5) * 0.04;
     }
+    if (rig.isPingus) {
+      if (rig.antenna) {
+        rig.antenna.rotation.z = -0.32 + Math.sin(phase * 1.4) * 0.22;
+      }
+      if (isAirborne) {
+        // Flapping flippers wildly in mid-air
+        rig.leftArm.rotation.z = 1.1 + Math.sin(phase * 2.5) * 0.35;
+        rig.rightArm.rotation.z = -1.1 - Math.sin(phase * 2.5) * 0.35;
+        rig.leftLeg.rotation.x = 0.4;
+        rig.rightLeg.rotation.x = -0.4;
+      } else if (isMoving) {
+        const waddle = Math.sin(phase * 1.2);
+        rig.leftArm.rotation.z = 0.35 + waddle * 0.35;
+        rig.rightArm.rotation.z = -0.35 + waddle * 0.35;
+        rig.leftLeg.rotation.x = -waddle * 0.75;
+        rig.rightLeg.rotation.x = waddle * 0.75;
+      } else {
+        rig.leftArm.rotation.z = 0.25;
+        rig.rightArm.rotation.z = -0.25;
+        rig.leftLeg.rotation.x *= 0.8;
+        rig.rightLeg.rotation.x *= 0.8;
+      }
+      return;
+    }
+
     if (isAirborne) {
       rig.leftArm.rotation.x = -2.4;
       rig.rightArm.rotation.x = -2.4;
@@ -1557,11 +1716,14 @@
   scene.add(playerRig.group);
 
   function setSelectedCharacter(charType) {
-    selectedCharacter = charType === "shaper" ? "shaper" : "stickman";
-    if (charStickmanBtn && charShaperBtn) {
-      charStickmanBtn.classList.toggle("active-char", selectedCharacter === "stickman");
-      charShaperBtn.classList.toggle("active-char", selectedCharacter === "shaper");
-    }
+    if (charType === "shaper") selectedCharacter = "shaper";
+    else if (charType === "pingus") selectedCharacter = "pingus";
+    else selectedCharacter = "stickman";
+
+    if (charStickmanBtn) charStickmanBtn.classList.toggle("active-char", selectedCharacter === "stickman");
+    if (charShaperBtn) charShaperBtn.classList.toggle("active-char", selectedCharacter === "shaper");
+    if (charPingusBtn) charPingusBtn.classList.toggle("active-char", selectedCharacter === "pingus");
+
     scene.remove(playerRig.group);
     playerRig = buildRunnerRig(selectedCharacter);
     playerRig.group.position.set(player.x, player.y - player.height, player.z);
@@ -1570,6 +1732,7 @@
 
   if (charStickmanBtn) charStickmanBtn.onclick = () => setSelectedCharacter("stickman");
   if (charShaperBtn) charShaperBtn.onclick = () => setSelectedCharacter("shaper");
+  if (charPingusBtn) charPingusBtn.onclick = () => setSelectedCharacter("pingus");
 
   /* =====================================================================
      3D COMPANION PET MODELS (CHIKORITA, DIGGY CALCITE, SHAPER MINI, ETC.)
@@ -1584,7 +1747,6 @@
     const petGroup = new THREE.Group();
 
     if (spec.id === "chikorita") {
-      // Cute rounded pear-shaped green body + head leaf + neck buds
       const bodyMat = new THREE.MeshStandardMaterial({ color: 0x8ce99a, roughness: 0.4 });
       const leafMat = new THREE.MeshStandardMaterial({ color: 0x2b9348, roughness: 0.35 });
       const eyeMat = new THREE.MeshBasicMaterial({ color: 0xd90429 });
@@ -1593,13 +1755,11 @@
       body.scale.set(0.95, 1.25, 0.95);
       petGroup.add(body);
 
-      // Leaf crest on top of head
       const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.75, 6), leafMat);
       leaf.position.set(0, 0.65, 0.12);
       leaf.rotation.x = -0.55;
       petGroup.add(leaf);
 
-      // Red eyes
       const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), eyeMat);
       eyeL.position.set(-0.16, 0.18, -0.36);
       petGroup.add(eyeL);
@@ -1620,7 +1780,6 @@
       });
 
       const rhomboidGeo = new THREE.BoxGeometry(0.85, 0.58, 0.48);
-      // Shear vertices to form a true 3D parallelogram / rhomboid prism
       const posAttr = rhomboidGeo.attributes.position;
       for (let i = 0; i < posAttr.count; i++) {
         const y = posAttr.getY(i);
@@ -1637,7 +1796,6 @@
       );
       crystal.add(wireframe);
 
-      // Cloudy inner core inclusion
       const innerCloud = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.22, 1),
         new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 })
@@ -1660,7 +1818,6 @@
       halo.rotation.x = Math.PI / 2;
       petGroup.add(core, halo);
     } else {
-      // Distinct geometric neon spirit for each remaining world pet
       const core = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.38, spec.world % 2),
         new THREE.MeshStandardMaterial({
