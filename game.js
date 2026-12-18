@@ -1089,15 +1089,17 @@
   /* =====================================================================
      TOP TOOLBAR & MODAL SWITCHER
      ===================================================================== */
-  function closeAllOnlineTabs() {
+ function closeAllOnlineTabs() {
     if (authModal) authModal.style.display = "none";
     if (mpModal) mpModal.style.display = "none";
     if (leaderboardBox) leaderboardBox.style.display = "none";
     if (howToPlayModal) howToPlayModal.style.display = "none";
     if (patchNotesModal) patchNotesModal.style.display = "none";
+    if (v2WardrobeModal) v2WardrobeModal.style.display = "none";
     if (tabAccountBtn) tabAccountBtn.classList.remove("active-tab");
     if (tabMpBtn) tabMpBtn.classList.remove("active-tab");
     if (tabLbBtn) tabLbBtn.classList.remove("active-tab");
+    if (tabPetsBtn) tabPetsBtn.classList.remove("active-tab");
   }
 
   function openOnlineTab(tabName) {
@@ -1166,7 +1168,6 @@
     touchUI.style.display = "none";
     storyBanner.style.display = "none";
     tabTitleBtn.classList.add("hidden");
-    v2WardrobeBtn.style.display = "none";
     v2TimerEl.style.display = "none";
     refreshAccountUI();
   };
@@ -2599,13 +2600,8 @@
   let v2BoostPads = [];
   let v2TrailTick = 0;
 
-  // 1. In-Game Pet Wardrobe (hidden on title screen, top:64px clears toolbar)
-  const v2WardrobeBtn = document.createElement("button");
-  v2WardrobeBtn.id = "petWardrobeBtn";
-  v2WardrobeBtn.textContent = "PETS";
-  v2WardrobeBtn.style.cssText =
-    "display:none;position:fixed;top:64px;left:14px;z-index:910;background:#1a1338;color:#00ffff;" +
-    "border:2px solid #00ffff;padding:6px 12px;font-family:Courier New,monospace;font-weight:bold;cursor:pointer;letter-spacing:1px";
+  // 1. Top Toolbar Pet Wardrobe (Unlock-gated by player progress)
+  const tabPetsBtn = document.getElementById("tabPetsBtn");
 
   const v2WardrobeModal = document.createElement("div");
   v2WardrobeModal.id = "petWardrobeModal";
@@ -2622,44 +2618,90 @@
     '<button id="petWardrobeClose" style="background:#ff0a37;color:#fff;border:none;padding:4px 10px;cursor:pointer;font-weight:bold">X</button></div>' +
     '<div id="petWardrobeGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px"></div>';
   v2WardrobeModal.appendChild(v2WardrobeCard);
-  document.body.append(v2WardrobeBtn, v2WardrobeModal);
+  document.body.appendChild(v2WardrobeModal);
+
+  function getHighestStageReached() {
+    const saved = (accountData.world - 1) * 100 + accountData.level;
+    const live = (currentWorld - 1) * 100 + currentLevel;
+    return Math.max(saved, live);
+  }
+
+  function getPetUnlockInfo(pet) {
+    if (pet.id === "chosen_sovereign") {
+      return { unlocked: hasChosenPet || getHighestStageReached() >= 1000, label: "W10-L100" };
+    }
+    if (BONUS_PETS[pet.id]) {
+      const entry = Object.entries(BONUS_PET_UNLOCKS).find(([, id]) => id === pet.id);
+      if (entry) {
+        const [w, l] = entry[0].split("-").map(Number);
+        const reqStage = (w - 1) * 100 + l;
+        const unlocked =
+          accountData.unlockedBonusPets.includes(pet.id) || getHighestStageReached() >= reqStage;
+        return { unlocked, label: `W${w}-L${l}` };
+      }
+      return { unlocked: accountData.unlockedBonusPets.includes(pet.id), label: pet.unlock || "BONUS" };
+    }
+    // World Pets unlock at the start of their World (World 1 = W1-L1, World 2 = W2-L1, etc.)
+    const reqStage = (pet.world - 1) * 100 + 1;
+    return { unlocked: getHighestStageReached() >= reqStage, label: `W${pet.world}-L1` };
+  }
 
   function renderV2WardrobeGrid() {
     const gridEl = document.getElementById("petWardrobeGrid");
     if (!gridEl) return;
     gridEl.innerHTML = "";
     const activeSpec = getPetSpec(activePetId, hasChosenPet);
+
     [...WORLD_PETS, ...Object.values(BONUS_PETS), CHOSEN_SOVEREIGN_PET].forEach((pet) => {
       const isEq = pet.id === activeSpec.id;
+      const { unlocked, label } = getPetUnlockInfo(pet);
+
       const tile = document.createElement("button");
+      tile.disabled = !unlocked;
       tile.style.cssText =
-        `text-align:left;padding:10px;background:${isEq ? "#2c2260" : "#1f1942"};` +
-        `border:2px solid ${isEq ? "#00ff66" : "#4e4480"};color:#fff;cursor:pointer;font-family:inherit`;
+        `text-align:left;padding:10px;background:${isEq ? "#2c2260" : unlocked ? "#1f1942" : "#120e24"};` +
+        `border:2px solid ${isEq ? "#00ff66" : unlocked ? "#4e4480" : "#2c2640"};` +
+        `color:${unlocked ? "#fff" : "#666"};cursor:${unlocked ? "pointer" : "not-allowed"};` +
+        `opacity:${unlocked ? "1" : "0.6"};font-family:inherit`;
       tile.innerHTML =
-        `<div style="font-weight:bold;color:#ffd60a;font-size:12px">${pet.name}</div>` +
-        `<div style="font-size:10px;color:#00ffff;margin-top:4px">${pet.perkText}</div>` +
-        `<div style="font-size:10px;margin-top:6px;color:${isEq ? "#00ff66" : "#aaa"}">${isEq ? "EQUIPPED" : "CLICK TO EQUIP"}</div>`;
-      tile.onclick = () => {
-        if (pet.id === "chosen_sovereign") {
-          equipCompanionPet(10, true);
-        } else if (BONUS_PETS[pet.id]) {
-          equipCompanionPet(pet.id, false);
-          if (!accountData.unlockedBonusPets.includes(pet.id)) accountData.unlockedBonusPets.push(pet.id);
-          accountData.equippedPet = pet.id;
-        } else {
-          savedBonusPetId = null;
-          accountData.equippedPet = null;
-          equipCompanionPet(pet.world, false);
-        }
-        if (isAccountSignedIn()) saveAccountProgressToCloud();
-        renderV2WardrobeGrid();
-      };
+        `<div style="font-weight:bold;color:${unlocked ? "#ffd60a" : "#777"};font-size:12px">${pet.name}</div>` +
+        `<div style="font-size:10px;color:${unlocked ? "#00ffff" : "#555"};margin-top:4px">${pet.perkText}</div>` +
+        `<div style="font-size:10px;margin-top:6px;color:${isEq ? "#00ff66" : unlocked ? "#aaa" : "#ff4d6d"}">` +
+        `${isEq ? "EQUIPPED" : unlocked ? "CLICK TO EQUIP" : `LOCKED — ${label}`}</div>`;
+
+      if (unlocked) {
+        tile.onclick = () => {
+          if (pet.id === "chosen_sovereign") {
+            equipCompanionPet(10, true);
+          } else if (BONUS_PETS[pet.id]) {
+            equipCompanionPet(pet.id, false);
+            if (!accountData.unlockedBonusPets.includes(pet.id)) accountData.unlockedBonusPets.push(pet.id);
+            accountData.equippedPet = pet.id;
+          } else {
+            savedBonusPetId = null;
+            accountData.equippedPet = null;
+            equipCompanionPet(pet.world, false);
+          }
+          if (isAccountSignedIn()) saveAccountProgressToCloud();
+          renderV2WardrobeGrid();
+        };
+      }
       gridEl.appendChild(tile);
     });
   }
-  v2WardrobeBtn.onclick = () => { v2WardrobeBtn.blur(); renderV2WardrobeGrid(); v2WardrobeModal.style.display = "flex"; };
-  v2WardrobeCard.querySelector("#petWardrobeClose").onclick = () => { v2WardrobeModal.style.display = "none"; };
 
+  if (tabPetsBtn) {
+    tabPetsBtn.onclick = () => {
+      closeAllOnlineTabs();
+      renderV2WardrobeGrid();
+      v2WardrobeModal.style.display = "flex";
+      tabPetsBtn.classList.add("active-tab");
+    };
+  }
+  v2WardrobeCard.querySelector("#petWardrobeClose").onclick = () => {
+    v2WardrobeModal.style.display = "none";
+    if (tabPetsBtn) tabPetsBtn.classList.remove("active-tab");
+  };
   // 2. Particle Bursts & Pet Trails
   const v2Particles = (() => {
     const list = [];
@@ -3547,7 +3589,6 @@
     tabTitleBtn.classList.remove("hidden");
     hud.style.display = "block";
     missionBox.style.display = "block";
-    v2WardrobeBtn.style.display = "block";
     v2TimerEl.style.display = "block";
     if (isTouchDevice) {
       touchUI.style.display = "block";
