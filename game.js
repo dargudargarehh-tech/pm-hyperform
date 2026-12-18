@@ -1166,6 +1166,8 @@
     touchUI.style.display = "none";
     storyBanner.style.display = "none";
     tabTitleBtn.classList.add("hidden");
+    v2WardrobeBtn.style.display = "none";
+    v2TimerEl.style.display = "none";
     refreshAccountUI();
   };
 
@@ -2139,7 +2141,6 @@
       halo.rotation.x = Math.PI / 2;
       petGroup.add(core, halo);
     } else if (spec.id === "mewtwo") {
-      // Mewtwo: Purple humanoid psychic creature, smooth head, curved purple tail, floating psychic orb
       const bodyMat = new THREE.MeshStandardMaterial({
         color: 0xd9c2f0,
         emissive: 0x5a2a82,
@@ -2194,7 +2195,6 @@
       aura.position.y = -0.28;
       petGroup.add(aura);
     } else if (spec.id === "mega_mewtwo_x") {
-      // Mega Mewtwo X: Muscular humanoid body, purple & dark blue accents, blue-purple aura
       const armorMat = new THREE.MeshStandardMaterial({
         color: 0xe2d4f5,
         emissive: 0x3b2870,
@@ -2250,7 +2250,6 @@
       aura.position.y = -0.28;
       petGroup.add(aura);
     } else if (spec.id === "mega_mewtwo_y") {
-      // Mega Mewtwo Y: Slim elegant body, sweeping head-tail crest, light purple & pink accents, cosmic particles
       const bodyMat = new THREE.MeshStandardMaterial({
         color: 0xf4dcff,
         emissive: 0x8e35b8,
@@ -2302,7 +2301,6 @@
       aura.position.y = -0.26;
       petGroup.add(aura);
     } else if (spec.id === "greninja") {
-      // Greninja: Blue ninja frog, red eyes, white/pink tongue scarf, spinning water shuriken
       const ninjaBlueMat = new THREE.MeshStandardMaterial({
         color: spec.color,
         emissive: 0x093a66,
@@ -2354,7 +2352,6 @@
       petGroup.add(shuriken);
       petGroup.userData.shuriken = shuriken;
     } else if (spec.id === "mega_greninja") {
-      // Mega Greninja (Custom Variant): Dark blue ninja frog, bright red & blue accents, large energy shuriken
       const darkNinjaMat = new THREE.MeshStandardMaterial({
         color: spec.color,
         emissive: 0x0a1f5c,
@@ -2593,6 +2590,156 @@
   const levelGroup = new THREE.Group();
   scene.add(levelGroup);
 
+  /* =====================================================================
+     HYPERFORM V2.0 MODULE (Wardrobe, Star Core, Crumble/Boost,
+     Particles, Speedrun Timer, UID-Locked Dev Hook)
+     ===================================================================== */
+  const DEV_UID = "gCATlfZnawNax8tF3iwfELNXoBO2";
+  let v2CrumblePads = [];
+  let v2BoostPads = [];
+  let v2TrailTick = 0;
+
+  // 1. In-Game Pet Wardrobe (hidden on title screen, top:64px clears toolbar)
+  const v2WardrobeBtn = document.createElement("button");
+  v2WardrobeBtn.id = "petWardrobeBtn";
+  v2WardrobeBtn.textContent = "PETS";
+  v2WardrobeBtn.style.cssText =
+    "display:none;position:fixed;top:64px;left:14px;z-index:910;background:#1a1338;color:#00ffff;" +
+    "border:2px solid #00ffff;padding:6px 12px;font-family:Courier New,monospace;font-weight:bold;cursor:pointer;letter-spacing:1px";
+
+  const v2WardrobeModal = document.createElement("div");
+  v2WardrobeModal.id = "petWardrobeModal";
+  v2WardrobeModal.style.cssText =
+    "display:none;position:fixed;inset:0;z-index:950;background:rgba(10,8,28,0.84);" +
+    "align-items:center;justify-content:center;font-family:Courier New,monospace;color:#fff";
+
+  const v2WardrobeCard = document.createElement("div");
+  v2WardrobeCard.style.cssText =
+    "background:#161233;border:2px solid #ffd60a;padding:18px;width:min(620px,92vw);max-height:80vh;overflow-y:auto";
+  v2WardrobeCard.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">' +
+    '<span style="color:#ffd60a;font-weight:bold;letter-spacing:2px">PET WARDROBE (V2.0)</span>' +
+    '<button id="petWardrobeClose" style="background:#ff0a37;color:#fff;border:none;padding:4px 10px;cursor:pointer;font-weight:bold">X</button></div>' +
+    '<div id="petWardrobeGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px"></div>';
+  v2WardrobeModal.appendChild(v2WardrobeCard);
+  document.body.append(v2WardrobeBtn, v2WardrobeModal);
+
+  function renderV2WardrobeGrid() {
+    const gridEl = document.getElementById("petWardrobeGrid");
+    if (!gridEl) return;
+    gridEl.innerHTML = "";
+    const activeSpec = getPetSpec(activePetId, hasChosenPet);
+    [...WORLD_PETS, ...Object.values(BONUS_PETS), CHOSEN_SOVEREIGN_PET].forEach((pet) => {
+      const isEq = pet.id === activeSpec.id;
+      const tile = document.createElement("button");
+      tile.style.cssText =
+        `text-align:left;padding:10px;background:${isEq ? "#2c2260" : "#1f1942"};` +
+        `border:2px solid ${isEq ? "#00ff66" : "#4e4480"};color:#fff;cursor:pointer;font-family:inherit`;
+      tile.innerHTML =
+        `<div style="font-weight:bold;color:#ffd60a;font-size:12px">${pet.name}</div>` +
+        `<div style="font-size:10px;color:#00ffff;margin-top:4px">${pet.perkText}</div>` +
+        `<div style="font-size:10px;margin-top:6px;color:${isEq ? "#00ff66" : "#aaa"}">${isEq ? "EQUIPPED" : "CLICK TO EQUIP"}</div>`;
+      tile.onclick = () => {
+        if (pet.id === "chosen_sovereign") {
+          equipCompanionPet(10, true);
+        } else if (BONUS_PETS[pet.id]) {
+          equipCompanionPet(pet.id, false);
+          if (!accountData.unlockedBonusPets.includes(pet.id)) accountData.unlockedBonusPets.push(pet.id);
+          accountData.equippedPet = pet.id;
+        } else {
+          savedBonusPetId = null;
+          accountData.equippedPet = null;
+          equipCompanionPet(pet.world, false);
+        }
+        if (isAccountSignedIn()) saveAccountProgressToCloud();
+        renderV2WardrobeGrid();
+      };
+      gridEl.appendChild(tile);
+    });
+  }
+  v2WardrobeBtn.onclick = () => { v2WardrobeBtn.blur(); renderV2WardrobeGrid(); v2WardrobeModal.style.display = "flex"; };
+  v2WardrobeCard.querySelector("#petWardrobeClose").onclick = () => { v2WardrobeModal.style.display = "none"; };
+
+  // 2. Particle Bursts & Pet Trails
+  const v2Particles = (() => {
+    const list = [];
+    const geo = new THREE.SphereGeometry(0.12, 6, 6);
+    return {
+      burst(x, y, z, color = 0x00ffff, count = 8) {
+        for (let i = 0; i < count; i++) {
+          const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9 });
+          const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); scene.add(m);
+          list.push({ m, mat, vx: (Math.random() - 0.5) * 0.24, vy: Math.random() * 0.2 + 0.05, vz: (Math.random() - 0.5) * 0.24, life: 20, maxLife: 20 });
+        }
+      },
+      trailDot(x, y, z, color = 0xe6a2ff) {
+        const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.65 });
+        const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(0.6, 0.6, 0.6); scene.add(m);
+        list.push({ m, mat, vx: 0, vy: 0.01, vz: 0, life: 16, maxLife: 16 });
+      },
+      update() {
+        for (let i = list.length - 1; i >= 0; i--) {
+          const p = list[i]; p.life--;
+          p.m.position.x += p.vx; p.m.position.y += p.vy; p.m.position.z += p.vz;
+          p.mat.opacity = Math.max(0, p.life / p.maxLife);
+          if (p.life <= 0) { scene.remove(p.m); list.splice(i, 1); }
+        }
+      },
+    };
+  })();
+
+  // 3. Speedrun Timer & PB Tracker (hidden on title screen, top:64px clears SIGN OUT)
+  const v2TimerEl = document.createElement("div");
+  v2TimerEl.id = "hyperformTimer";
+  v2TimerEl.style.cssText =
+    "display:none;position:fixed;top:64px;right:14px;z-index:900;background:#161233;" +
+    "border:2px solid #00ff66;color:#00ff66;padding:6px 12px;font-family:Courier New,monospace;font-size:13px;font-weight:bold;user-select:none";
+  document.body.appendChild(v2TimerEl);
+
+  const v2Timer = (() => {
+    let startTime = performance.now(), bestMs = null;
+    const fmt = (ms) => (ms / 1000).toFixed(2) + "s";
+    return {
+      reset(w, l) { startTime = performance.now(); const s = localStorage.getItem(`hf_best_${w}_${l}`); bestMs = s ? Number(s) : null; },
+      tick() { if (!started || won) return; const e = performance.now() - startTime; v2TimerEl.textContent = bestMs ? `TIME: ${fmt(e)} | PB: ${fmt(bestMs)}` : `TIME: ${fmt(e)}`; },
+      finish(w, l) {
+        const e = performance.now() - startTime;
+        if (!bestMs || e < bestMs) {
+          bestMs = e; localStorage.setItem(`hf_best_${w}_${l}`, String(e));
+          if (isAccountSignedIn() && rtdb) rtdb.ref(`users/${currentUser.uid}/bestTimes/w${w}_l${l}`).set(e);
+        }
+      },
+    };
+  })();
+
+  // 4. The Star Core Boss Builder
+  function createStarCoreBoss(scn, x, y, z) {
+    const g = new THREE.Group();
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(2.1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffd60a, emissiveIntensity: 0.95, roughness: 0.1 }));
+    const innerAura = new THREE.Mesh(new THREE.IcosahedronGeometry(2.6, 1), new THREE.MeshBasicMaterial({ color: 0xff6d00, wireframe: true, transparent: true, opacity: 0.55 }));
+    const r1 = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.14, 12, 48), new THREE.MeshBasicMaterial({ color: 0xffd60a }));
+    const r2 = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.11, 12, 48), new THREE.MeshBasicMaterial({ color: 0x00ffff }));
+    const r3 = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.09, 12, 48), new THREE.MeshBasicMaterial({ color: 0xff1744 }));
+    g.add(core, innerAura, r1, r2, r3); g.position.set(x, y, z); scn.add(g);
+    return { g, core, innerAura, r1, r2, r3 };
+  }
+
+  // 5. UID-Locked Developer Hook
+  window.skipToStage = function (stageNumber = 1000, saveToCloud = false) {
+    if (!currentUser || currentUser.uid !== DEV_UID) {
+      showToast("DEV HOOK LOCKED: UNAUTHORIZED ACCOUNT", "#ff0a37");
+      return false;
+    }
+    const clamped = Math.max(1, Math.min(1000, Math.floor(Number(stageNumber) || 1000)));
+    const w = Math.floor((clamped - 1) / 100) + 1;
+    const l = ((clamped - 1) % 100) + 1;
+    currentWorld = w; currentLevel = l;
+    if (!started) startGame(); else buildStage(w, l);
+    if (saveToCloud && rtdb) rtdb.ref(`users/${currentUser.uid}`).update({ world: w, level: l });
+    showToast(`DEV WARP: STAGE ${clamped} (W${w}-L${l})`, "#00ffff");
+    return true;
+  };
+
   let platforms = [];
   let checkpoints = [];
   let enemies = [];
@@ -2785,12 +2932,14 @@
     checkpoints = [];
     enemies = [];
     goalOrb = null;
+    v2CrumblePads = [];
+    v2BoostPads = [];
+    v2Timer.reset(worldNum, lvl);
 
     const isWorldStart = lvl === 1;
     const stageKey = `${worldNum}-${lvl}`;
     const bonusPetIdForStage = BONUS_PET_UNLOCKS[stageKey] || null;
 
-    // Preserve equipped bonus pet if already adopted; otherwise use standard world tier
     if (savedBonusPetId && BONUS_PETS[savedBonusPetId]) {
       equipCompanionPet(savedBonusPetId, false);
     } else {
@@ -2827,7 +2976,6 @@
     spawnPoint.y = 3.2;
     spawnPoint.z = 0;
 
-    // Spawn World Pet Shrine on Level 1 OR Bonus Pet Shrine at BONUS_PET_UNLOCKS
     if (isWorldStart || bonusPetIdForStage) {
       shrinePetSpec = bonusPetIdForStage
         ? getPetSpec(bonusPetIdForStage, false)
@@ -2901,6 +3049,18 @@
         i++;
       } else {
         const plat = addPlatform(cx, cy, cz, size, 1.5, size, "normal", worldCfg);
+        if (worldNum >= 2 && i % 7 === 0) {
+          const mat = new THREE.MeshStandardMaterial({ color: 0xff8c00, roughness: 0.5 });
+          const m = new THREE.Mesh(new THREE.BoxGeometry(size, 0.9, size), mat);
+          m.position.set(cx, cy, cz);
+          levelGroup.add(m);
+          v2CrumblePads.push({ mesh: m, mat, x: cx, y: cy, z: cz, w: size, d: size, state: "idle", timer: 0 });
+        } else if (worldNum >= 2 && i % 9 === 0) {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.25, 3.6), new THREE.MeshBasicMaterial({ color: 0x00ffff }));
+          m.position.set(cx, cy + 0.85, cz);
+          levelGroup.add(m);
+          v2BoostPads.push({ mesh: m, x: cx, y: cy, z: cz, power: 0.72 });
+        }
         if (i >= 2 && rand() < 0.34 + difficulty * 0.22) {
           spawnEnemyOnPlatform(plat, 0.04 + difficulty * 0.05);
         }
@@ -2939,13 +3099,11 @@
       shrinePetMesh.position.set(cx, cy + 3.4, arenaZ - 9);
       levelGroup.add(shrinePetMesh);
 
-      const bossRig = createStickman(0xff0a37, "SOVEREIGN HYPER-TITAN", "#ffd60a");
-      bossRig.group.scale.set(2.8, 2.8, 2.8);
-      bossRig.group.position.set(cx, cy + 1.25, arenaZ + 6);
-      levelGroup.add(bossRig.group);
-
+      const starCore = createStarCoreBoss(levelGroup, cx, cy + 4.8, arenaZ + 6);
       finalBoss = {
-        rig: bossRig,
+        rig: { group: starCore.g },
+        starCore,
+        isStarCore: true,
         arenaX: cx,
         arenaY: cy + 1.25,
         arenaZ: arenaZ,
@@ -3091,7 +3249,6 @@
     const pz = player.z;
 
     if (spec.id === "greninja" || spec.id === "mega_greninja") {
-      // Spinning Water Shuriken / Mega Water Shuriken projectile visual
       const isMega = spec.id === "mega_greninja";
       const shurikenVisual = createShurikenMesh(spec.color, spec.accent, isMega ? 1.8 : 1.3);
       shurikenVisual.rotation.x = -Math.PI / 2;
@@ -3122,7 +3279,6 @@
     }
 
     if (spec.id === "mewtwo" || spec.id === "mega_mewtwo_x" || spec.id === "mega_mewtwo_y") {
-      // Psychic Pulse / Mega Psychic Burst / Cosmic Psychic Pulse dual-wave effect
       const outerMat = new THREE.MeshBasicMaterial({
         color: spec.color,
         side: THREE.DoubleSide,
@@ -3185,7 +3341,6 @@
     petPulseTimer = spec.pulseCooldown;
     spawnPetPulseRing(spec);
 
-    // Safe numeric sound frequency calculation (never multiplies string IDs)
     const soundTier = Number(spec.world) || 1;
     playTone(520 + soundTier * 28, "sine", 0.2, 220);
 
@@ -3392,6 +3547,8 @@
     tabTitleBtn.classList.remove("hidden");
     hud.style.display = "block";
     missionBox.style.display = "block";
+    v2WardrobeBtn.style.display = "block";
+    v2TimerEl.style.display = "block";
     if (isTouchDevice) {
       touchUI.style.display = "block";
     }
@@ -3474,6 +3631,32 @@
     }
 
     if (!started) return;
+
+    v2Timer.tick();
+    v2Particles.update();
+    for (const cp of v2CrumblePads) {
+      if (cp.state === "idle" && Math.abs(player.x - cp.x) < cp.w / 2 + 0.6 && Math.abs(player.z - cp.z) < cp.d / 2 + 0.6 && Math.abs(player.y - player.height - (cp.y + 0.45)) < 0.75) { cp.state = "shaking"; cp.timer = 60; }
+      else if (cp.state === "shaking") { cp.timer--; cp.mesh.position.x = cp.x + (Math.random() - 0.5) * 0.22; cp.mat.color.setHex(cp.timer % 8 < 4 ? 0xff1744 : 0xffd60a); if (cp.timer <= 0) { cp.state = "fallen"; cp.mesh.visible = false; cp.timer = 180; } }
+      else if (cp.state === "fallen") { cp.timer--; if (cp.timer <= 0) { cp.state = "idle"; cp.mesh.visible = true; cp.mesh.position.set(cp.x, cp.y, cp.z); cp.mat.color.setHex(0xff8c00); } }
+    }
+    for (const bp of v2BoostPads) {
+      if (Math.abs(player.x - bp.x) < 2.0 && Math.abs(player.z - bp.z) < 2.0 && Math.abs(player.y - player.height - (bp.y + 0.9)) < 0.9) {
+        player.vz = -bp.power; player.vy = Math.max(player.vy, 0.26);
+        v2Particles.burst(player.x, player.y - player.height, player.z, 0x00ffff, 6);
+      }
+    }
+    if (finalBoss && finalBoss.isStarCore && !finalBoss.defeated) {
+      const sc = finalBoss.starCore;
+      sc.core.rotation.y += 0.03; sc.core.rotation.x += 0.02; sc.innerAura.rotation.y -= 0.025;
+      sc.r1.rotation.x += 0.035; sc.r1.rotation.y += 0.02;
+      sc.r2.rotation.y -= 0.04; sc.r2.rotation.z += 0.025;
+      sc.r3.rotation.x -= 0.02; sc.r3.rotation.z -= 0.035;
+      sc.g.position.y = finalBoss.arenaY + 3.6 + Math.sin(now * 0.004) * 0.6;
+    }
+    if (activePetMesh && ++v2TrailTick % 5 === 0) {
+      const spec = getPetSpec(activePetId, hasChosenPet);
+      v2Particles.trailDot(petPos.x, petPos.y, petPos.z, spec.accent);
+    }
 
     const pet = getPetSpec(activePetId, hasChosenPet);
     const isSprinting = keys.ShiftLeft || keys.ShiftRight || touchInput.sprint;
@@ -3654,7 +3837,6 @@
         bg.position.x += (toPlayerX / distToPlayer) * bossSpeed;
         bg.position.z += (toPlayerZ / distToPlayer) * bossSpeed;
         finalBoss.phase += 0.14;
-        animateStickman(finalBoss.rig, finalBoss.phase, false, true);
       }
 
       if (distToPlayer < 3.4 && petPulseTimer <= 0) {
@@ -3742,6 +3924,7 @@
       Math.hypot(player.x - goalOrb.position.x, player.y - goalOrb.position.y, player.z - goalOrb.position.z) < 5.4
     ) {
       won = true;
+      v2Timer.finish(currentWorld, currentLevel);
       const passedMissions = missions.filter((m) => m.check()).length;
 
       let nextWorld = currentWorld;
