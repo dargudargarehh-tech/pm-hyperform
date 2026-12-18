@@ -943,6 +943,33 @@
       }
     }
 
+    async deleteRoom() {
+      const user = this._requireUser();
+      if (!this.roomRef || !this.roomData) return;
+      if (this.roomData.hostId !== user.uid) {
+        throw new Error("Only the room creator can delete this room.");
+      }
+
+      const refToDelete = this.roomRef;
+      if (this._connRef && this._connListener) {
+        this._connRef.off("value", this._connListener);
+      }
+      if (this.roomRef && this._listener) {
+        this.roomRef.off("value", this._listener);
+      }
+
+      this.roomCode = null;
+      this.roomData = null;
+      this.roomRef = null;
+      this.playerRef = null;
+      this._listener = null;
+      this._connRef = null;
+      this._connListener = null;
+      this._saveLocalSession(null);
+
+      await refToDelete.remove();
+      this.onChange(null);
+    }
     async leaveRoom() {
       const user = this.auth.currentUser;
       if (this._connRef && this._connListener) {
@@ -1035,6 +1062,7 @@
   const roomPlayerList = document.getElementById("roomPlayerList");
   const copyRoomCodeBtn = document.getElementById("copyRoomCodeBtn");
   const leaveRoomBtn = document.getElementById("leaveRoomBtn");
+  const deleteRoomBtn = document.getElementById("deleteRoomBtn");
   const mpRoomName = document.getElementById("mpRoomName");
   const mpMaxPlayers = document.getElementById("mpMaxPlayers");
   const mpIsPublic = document.getElementById("mpIsPublic");
@@ -1206,6 +1234,8 @@
 
       tabMpBtn.textContent = `ROOM: ${room.code} (${entries.length}/${maxP})`;
       mpActiveRoomPanel.classList.remove("hidden");
+      const isHost = currentUser && room.hostId === currentUser.uid;
+      if (deleteRoomBtn) deleteRoomBtn.classList.toggle("hidden", !isHost);
       mpSetupPanel.classList.add("hidden");
       activeRoomCode.textContent = room.code;
       activeRoomCount.textContent = `(${entries.length} / ${maxP} PLAYERS)`;
@@ -1289,7 +1319,19 @@
     await mpSession.leaveRoom();
     showToast("LEFT MULTIPLAYER ROOM", "#ffbe0b");
   };
-
+if (deleteRoomBtn) {
+    deleteRoomBtn.onclick = async () => {
+      if (!mpSession) return;
+      mpError.textContent = "";
+      try {
+        await mpSession.deleteRoom();
+        showToast("ROOM DELETED", "#ff0a37");
+      } catch (err) {
+        mpError.textContent = err.message || "Could not delete room.";
+      }
+    };
+  }
+  
   function refreshAccountModalView(mode = "login") {
     authError.textContent = "";
     if (isAccountSignedIn()) {
